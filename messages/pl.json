@@ -162,7 +162,10 @@
     "perDay": "na dobę",
     "myEntry": "Mój spread wejścia, %",
     "result": "Po zamknięciu teraz:",
-    "noFees": "bez opłat i fundingu"
+    "noFees": "bez opłat i fundingu",
+    "noChart": "Wykres dla tej pary jest ukryty.",
+    "showChart": "Pokaż ponownie",
+    "hideChart": "Pusto? Ukryj wykres dla tej pary"
   },
   "Favorites": {
     "add": "Dodaj {coin} do ulubionych",

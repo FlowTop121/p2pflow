@@ -162,7 +162,10 @@
     "perDay": "per day",
     "myEntry": "My entry spread, %",
     "result": "If closed now:",
-    "noFees": "before fees and funding"
+    "noFees": "before fees and funding",
+    "noChart": "The chart is hidden for this pair.",
+    "showChart": "Show again",
+    "hideChart": "Empty? Hide the chart for this pair"
   },
   "Favorites": {
     "add": "Add {coin} to favorites",

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { arcwaysUrl } from "@/lib/arcways-url";
+import { useLocalPreference } from "@/lib/local-preference";
 
 /*
  * The partner page is rendered at a fixed desktop size and only the area with
@@ -17,19 +19,43 @@ export function ArcwaysFrame({ coin, long, short }: { coin: string; long: string
   const url = arcwaysUrl(coin, long, short);
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
+  const t = useTranslations("Spread");
+  // The frame is cross-origin, so only the viewer can tell that it came up empty.
+  const [stored, setStored] = useLocalPreference("routes-without-chart");
+  const route = `${coin}:${long}:${short}`;
+  const routes = stored.split(",").filter(Boolean);
+  const hidden = routes.includes(route);
 
   useEffect(() => {
     if (!box.current) return;
     const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
     observer.observe(box.current);
     return () => observer.disconnect();
-  }, []);
+  }, [hidden]);
 
   const crop = width >= MIN_CROP_WIDTH;
   const scale = width / AREA.width;
 
+  if (hidden) {
+    return (
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-zinc-50 p-3 text-sm text-zinc-500">
+        <span>{t("noChart")}</span>
+        <button type="button" className="cursor-pointer underline" onClick={() => setStored(routes.filter((r) => r !== route).join(","))}>
+          {t("showChart")}
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="mb-4">
+      <button
+        type="button"
+        className="mb-2 block cursor-pointer text-xs text-zinc-500 underline"
+        onClick={() => setStored([...routes, route].join(","))}
+      >
+        {t("hideChart")}
+      </button>
       <div
         ref={box}
         className="relative overflow-hidden rounded-xl border border-zinc-100"
