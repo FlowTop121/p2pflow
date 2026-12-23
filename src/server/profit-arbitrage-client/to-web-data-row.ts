@@ -47,6 +47,8 @@ export function toWebDataRow(
       .map((r) => ({
         network: r.network,
         open: r.withdrawEnabled === true && r.depositEnabled === true,
+        withdraw: r.withdrawEnabled ?? null,
+        deposit: r.depositEnabled ?? null,
         verified: r.confidence === "verified",
         feeUsd: r.withdrawFeeUsd ?? null,
         minutes: r.depositMinutes ?? null,

@@ -150,6 +150,31 @@ function TransferInfo({ row }: { row: MarketRow }) {
   );
 }
 
+/** Withdrawal matters on the buy exchange, deposit on the sell exchange. */
+function TransferBadge({ row, kind }: { row: MarketRow; kind: "buy" | "sell" }) {
+  const t = useTranslations("Market");
+  const route = row.transfers?.[0];
+  if (!route) return null;
+
+  const value = kind === "buy" ? route.withdraw : route.deposit;
+  const state = value === false ? "no" : value && route.verified ? "yes" : "unknown";
+  const key = `${kind === "buy" ? "withdraw" : "deposit"}_${state}` as const;
+
+  return (
+    <span
+      className={`mt-1 block text-xs whitespace-nowrap ${
+        state === "yes"
+          ? "text-(--color-green)"
+          : state === "no"
+            ? "text-(--color-red)"
+            : "text-amber-700"
+      }`}
+    >
+      {state === "yes" ? "✓" : state === "no" ? "✕" : "?"} {t(key)}
+    </span>
+  );
+}
+
 function PairWithLogo({ row }: { row: MarketRow }) {
   return (
     <div className="inline-flex max-w-full items-center gap-2.5 whitespace-nowrap">
@@ -563,12 +588,14 @@ export function MarketTableClient() {
         return (
           <td key={key} className={`${tableBodyCell} text-zinc-800`}>
             <ExchangeName name={row.buyExchange} kind="buy" />
+            <TransferBadge row={row} kind="buy" />
           </td>
         );
       case "sellExchange":
         return (
           <td key={key} className={`${tableBodyCell} text-zinc-800`}>
             <ExchangeName name={row.sellExchange} kind="sell" />
+            <TransferBadge row={row} kind="sell" />
           </td>
         );
       case "withdrawalNetwork":
@@ -638,12 +665,14 @@ export function MarketTableClient() {
         return (
           <span key={key} className={textLine}>
             {t("mobileBuyExchange")} {row.buyExchange}
+            <TransferBadge row={row} kind="buy" />
           </span>
         );
       case "sellExchange":
         return (
           <span key={key} className={textLine}>
             {t("mobileSellExchange")} {row.sellExchange}
+            <TransferBadge row={row} kind="sell" />
           </span>
         );
       case "withdrawalNetwork":

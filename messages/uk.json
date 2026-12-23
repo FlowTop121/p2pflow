@@ -72,7 +72,13 @@
     "transferCheck": "перевір вивід",
     "transferFee": "комісія ${fee}",
     "transferTime": "~{minutes} хв",
-    "transferMin": "мін. ${min}"
+    "transferMin": "мін. ${min}",
+    "withdraw_yes": "вивід є",
+    "withdraw_no": "виводу нема",
+    "withdraw_unknown": "перевір вивід",
+    "deposit_yes": "ввід є",
+    "deposit_no": "вводу нема",
+    "deposit_unknown": "перевір ввід"
   },
   "NotFound": {
     "message": "Сторінку не знайдено"

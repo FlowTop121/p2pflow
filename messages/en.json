@@ -72,7 +72,13 @@
     "transferCheck": "check withdrawal",
     "transferFee": "fee ${fee}",
     "transferTime": "~{minutes} min",
-    "transferMin": "min ${min}"
+    "transferMin": "min ${min}",
+    "withdraw_yes": "withdrawal open",
+    "withdraw_no": "no withdrawal",
+    "withdraw_unknown": "check withdrawal",
+    "deposit_yes": "deposit open",
+    "deposit_no": "no deposit",
+    "deposit_unknown": "check deposit"
   },
   "NotFound": {
     "message": "Page not found"

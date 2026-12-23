@@ -13,6 +13,8 @@ export type MarketTransfer = {
   network: string;
   /** Withdrawal and deposit are both reported as enabled. */
   open: boolean;
+  withdraw: boolean | null;
+  deposit: boolean | null;
   verified: boolean;
   feeUsd: number | null;
   minutes: number | null;

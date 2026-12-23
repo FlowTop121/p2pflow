@@ -72,7 +72,13 @@
     "transferCheck": "проверь вывод",
     "transferFee": "комиссия ${fee}",
     "transferTime": "~{minutes} мин",
-    "transferMin": "мин. ${min}"
+    "transferMin": "мин. ${min}",
+    "withdraw_yes": "вывод есть",
+    "withdraw_no": "вывода нет",
+    "withdraw_unknown": "проверь вывод",
+    "deposit_yes": "ввод есть",
+    "deposit_no": "ввода нет",
+    "deposit_unknown": "проверь ввод"
   },
   "NotFound": {
     "message": "Страница не найдена"

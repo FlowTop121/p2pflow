@@ -72,7 +72,13 @@
     "transferCheck": "sprawdź wypłatę",
     "transferFee": "opłata ${fee}",
     "transferTime": "~{minutes} min",
-    "transferMin": "min. ${min}"
+    "transferMin": "min. ${min}",
+    "withdraw_yes": "wypłata jest",
+    "withdraw_no": "brak wypłaty",
+    "withdraw_unknown": "sprawdź wypłatę",
+    "deposit_yes": "wpłata jest",
+    "deposit_no": "brak wpłaty",
+    "deposit_unknown": "sprawdź wpłatę"
   },
   "NotFound": {
     "message": "Nie znaleziono strony"
