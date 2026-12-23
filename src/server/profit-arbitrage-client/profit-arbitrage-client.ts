@@ -8,7 +8,6 @@ import {
   PROFIT_ARBITRAGE_DEFAULT_BLACKLISTED_CURRENCIES,
   PROFIT_ARBITRAGE_DEFAULT_EXCHANGES,
   PROFIT_ARBITRAGE_DEFAULT_FID,
-  PROFIT_ARBITRAGE_DEFAULT_PERP_EXCHANGES,
   PROFIT_ARBITRAGE_DEFAULT_SELL_EXCHANGES,
   PROFIT_ARBITRAGE_LOGIN_URL,
   PROFIT_ARBITRAGE_MAX_ROWS,
@@ -16,11 +15,6 @@ import {
   PROFIT_ARBITRAGE_TOKEN_TTL_FALLBACK_MS,
   PROFIT_ARBITRAGE_WEBDATA_URL,
 } from "@/server/profit-arbitrage-client/profit-arbitrage-client.constants";
-import {
-  toFuturesRow,
-  type RawPerpOpportunity,
-} from "@/server/profit-arbitrage-client/fetch-perp-opportunities";
-import type { FuturesRow } from "@/types/futures";
 import { toWebDataRow } from "@/server/profit-arbitrage-client/to-web-data-row";
 import { decodeJwtExp } from "@/server/profit-arbitrage-client/profit-arbitrage-client.utils";
 
@@ -180,58 +174,4 @@ export async function fetchProfitArbitrageWebData(): Promise<ProfitArbitrageRawW
       webDataInFlight = null;
     }
   }
-}
-
-let perpCache: { expiresAtMs: number; rows: FuturesRow[] } | null = null;
-let perpInFlight: Promise<FuturesRow[]> | null = null;
-
-async function requestPerpRows(): Promise<FuturesRow[]> {
-  const token = await fetchAccessToken();
-  const venues = PROFIT_ARBITRAGE_DEFAULT_PERP_EXCHANGES.split(",")
-    .map((name) => `${name}:perp`)
-    .join(",");
-  const params = new URLSearchParams({
-    strategies: "perp-perp",
-    limit: String(PROFIT_ARBITRAGE_MAX_ROWS),
-    minEntryUsd: "0",
-    buyExchanges: venues,
-    sellExchanges: venues,
-    excludeAssets:
-      process.env.PROFIT_ARBITRAGE_BLACKLISTED_CURRENCIES ??
-      PROFIT_ARBITRAGE_DEFAULT_BLACKLISTED_CURRENCIES,
-    profit: "entry",
-    sort: "total",
-    fid: process.env.PROFIT_ARBITRAGE_FID ?? PROFIT_ARBITRAGE_DEFAULT_FID,
-  });
-
-  const response = await fetch(`${PROFIT_ARBITRAGE_WEBDATA_URL}?${params}`, {
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    cache: "no-store",
-  });
-  if (!response.ok) {
-    throw new Error(`Futures request failed with ${response.status}`);
-  }
-  const body = (await response.json()) as {
-    strategies?: { "perp-perp"?: RawPerpOpportunity[] };
-  };
-  const items = body.strategies?.["perp-perp"];
-  if (!Array.isArray(items)) {
-    throw new Error("Unexpected futures response format");
-  }
-  const rows = items.map(toFuturesRow);
-  perpCache = { rows, expiresAtMs: Date.now() + getMinRequestIntervalMs() };
-  return rows;
-}
-
-export async function fetchPerpRows(): Promise<FuturesRow[]> {
-  if (perpCache && perpCache.expiresAtMs > Date.now()) {
-    return perpCache.rows;
-  }
-  perpInFlight ??= requestPerpRows().finally(() => {
-    perpInFlight = null;
-  });
-  return perpInFlight;
 }

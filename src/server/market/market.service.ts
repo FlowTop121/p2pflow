@@ -279,7 +279,6 @@ function normalizeLiveRow(
     spreadPercent,
     lifetimeMs: asNumber(row.lifetime),
     network,
-    transfers: row.transfers,
     withdrawalNetworkEntries: buildWithdrawalNetworkEntries(row),
   };
 }

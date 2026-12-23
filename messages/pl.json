@@ -49,7 +49,7 @@
     "mobileLifetime": "Czas trwania:",
     "thBuyExchange": "Giełda kupna",
     "thSellExchange": "Giełda sprzedaży",
-    "thNetwork": "Wypłata (sieć)",
+    "thNetwork": "Sieć",
     "lifetimeZero": "0ms",
     "lifetime": "{minutes}min {seconds}s",
     "autoRefresh": {
@@ -67,18 +67,7 @@
       "profitPercent": "Zysk",
       "spreadPercent": "Spread",
       "lifetimeMs": "Czas trwania"
-    },
-    "transferOpen": "wypłata otwarta",
-    "transferCheck": "sprawdź wypłatę",
-    "transferFee": "opłata ${fee}",
-    "transferTime": "~{minutes} min",
-    "transferMin": "min. ${min}",
-    "withdraw_yes": "wypłata jest",
-    "withdraw_no": "brak wypłaty",
-    "withdraw_unknown": "sprawdź wypłatę",
-    "deposit_yes": "wpłata jest",
-    "deposit_no": "brak wpłaty",
-    "deposit_unknown": "sprawdź wpłatę"
+    }
   },
   "NotFound": {
     "message": "Nie znaleziono strony"
@@ -97,56 +86,5 @@
     "HTTP_STATUS": "Błąd żądania: {status}",
     "STATUS_CHECK": "Błąd sprawdzania statusu: {status}",
     "LOGIN_STATUS": "Błąd logowania: {status}"
-  },
-  "Tabs": {
-    "spot": "Spot — spot",
-    "futures": "Futures — futures"
-  },
-  "Futures": {
-    "title": "Arbitraż futures",
-    "searchPlaceholder": "Szukaj pary, giełdy",
-    "sortBy": "Sortuj:",
-    "pair": "Moneta",
-    "long": "Long (kup)",
-    "short": "Short (sprzedaj)",
-    "spread": "Spread",
-    "funding": "Funding",
-    "profit": "Zysk",
-    "lifetime": "Czas trwania",
-    "in": "za {minutes} min",
-    "perDay": "na dobę",
-    "on": "na",
-    "fundingAgainst": "Funding przeciwko tobie",
-    "wideSpread": "Szeroki spread",
-    "sort": {
-      "profitPct": "zysk",
-      "spreadPct": "spread",
-      "fundingNextPct": "funding",
-      "lifetimeMs": "czas",
-      "dayTotalPct": "z fundingiem"
-    },
-    "route": "Kup → sprzedaj",
-    "count": "Połączenia",
-    "bestSpread": "Najlepszy spread",
-    "onePerToken": "Jeden spread na monetę",
-    "hoursMinutes": "{hours} godz. {minutes} min",
-    "minutes": "{minutes} min",
-    "total": "Doba z fundingiem",
-    "eats": "funding zje zysk za ≈{hours} godz."
-  },
-  "Theme": {
-    "dark": "Ciemny motyw",
-    "light": "Jasny motyw"
-  },
-  "Blacklist": {
-    "hide": "Ukryj {coin}",
-    "hidden": "Ukryte:",
-    "show": "Przywróć {coin}",
-    "clear": "Przywróć wszystkie"
-  },
-  "Calculator": {
-    "amount": "Moja kwota, $",
-    "yours": "na ${amount}:",
-    "thin": "arkusz zleceń pokrywa tylko ${available}"
   }
 }

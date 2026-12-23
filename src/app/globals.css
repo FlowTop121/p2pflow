@@ -26,31 +26,3 @@ body {
   color: var(--app-foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
-
-/* Dark theme: swap the palette that the utility classes read. */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --app-background: #0b0e11;
-  --app-foreground: #e5e7eb;
-  --color-white: #14181d;
-  --color-zinc-50: #1a1f26;
-  --color-zinc-100: #232932;
-  --color-zinc-200: #2e3540;
-  --color-zinc-300: #46505e;
-  --color-zinc-400: #6b7685;
-  --color-zinc-500: #8b95a4;
-  --color-zinc-600: #a8b0bd;
-  --color-zinc-700: #c3c9d3;
-  --color-zinc-800: #d8dde4;
-  --color-zinc-900: #eceff3;
-  --color-zinc-950: #f8fafc;
-  --color-red-bg: #3b1619;
-  --color-red: #f87171;
-  --color-green-bg: #0f2f1d;
-  --color-green: #4ade80;
-  --color-red-50: #2a1215;
-  --color-red-200: #5b2328;
-  --color-red-600: #f87171;
-  --color-amber-300: #7c5a16;
-  --color-amber-700: #fbbf24;
-}

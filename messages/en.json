@@ -49,7 +49,7 @@
     "mobileLifetime": "Lifetime:",
     "thBuyExchange": "Buy exchange",
     "thSellExchange": "Sell exchange",
-    "thNetwork": "Withdrawal (network)",
+    "thNetwork": "Network",
     "lifetimeZero": "0ms",
     "lifetime": "{minutes}m {seconds}s",
     "autoRefresh": {
@@ -67,18 +67,7 @@
       "profitPercent": "Profit",
       "spreadPercent": "Spread",
       "lifetimeMs": "Lifetime"
-    },
-    "transferOpen": "withdrawal open",
-    "transferCheck": "check withdrawal",
-    "transferFee": "fee ${fee}",
-    "transferTime": "~{minutes} min",
-    "transferMin": "min ${min}",
-    "withdraw_yes": "withdrawal open",
-    "withdraw_no": "no withdrawal",
-    "withdraw_unknown": "check withdrawal",
-    "deposit_yes": "deposit open",
-    "deposit_no": "no deposit",
-    "deposit_unknown": "check deposit"
+    }
   },
   "NotFound": {
     "message": "Page not found"
@@ -97,56 +86,5 @@
     "HTTP_STATUS": "Request error: {status}",
     "STATUS_CHECK": "Status check error: {status}",
     "LOGIN_STATUS": "Sign-in error: {status}"
-  },
-  "Tabs": {
-    "spot": "Spot — spot",
-    "futures": "Futures — futures"
-  },
-  "Futures": {
-    "title": "Futures arbitrage",
-    "searchPlaceholder": "Search pair, exchange",
-    "sortBy": "Sort:",
-    "pair": "Coin",
-    "long": "Long (buy)",
-    "short": "Short (sell)",
-    "spread": "Spread",
-    "funding": "Funding",
-    "profit": "Profit",
-    "lifetime": "Open for",
-    "in": "in {minutes} min",
-    "perDay": "per day",
-    "on": "on",
-    "fundingAgainst": "Funding against you",
-    "wideSpread": "Wide spread",
-    "sort": {
-      "profitPct": "profit",
-      "spreadPct": "spread",
-      "fundingNextPct": "funding",
-      "lifetimeMs": "duration",
-      "dayTotalPct": "with funding"
-    },
-    "route": "Buy → sell",
-    "count": "Routes",
-    "bestSpread": "Best spread",
-    "onePerToken": "One spread per coin",
-    "hoursMinutes": "{hours} h {minutes} min",
-    "minutes": "{minutes} min",
-    "total": "One day with funding",
-    "eats": "funding eats the profit in ≈{hours} h"
-  },
-  "Theme": {
-    "dark": "Dark theme",
-    "light": "Light theme"
-  },
-  "Blacklist": {
-    "hide": "Hide {coin}",
-    "hidden": "Hidden:",
-    "show": "Show {coin}",
-    "clear": "Show all"
-  },
-  "Calculator": {
-    "amount": "My amount, $",
-    "yours": "on ${amount}:",
-    "thin": "order book covers only ${available}"
   }
 }

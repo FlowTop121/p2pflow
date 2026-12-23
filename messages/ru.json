@@ -49,7 +49,7 @@
     "mobileLifetime": "Длительность:",
     "thBuyExchange": "Биржа покупки",
     "thSellExchange": "Биржа продажи",
-    "thNetwork": "Вывод (сеть)",
+    "thNetwork": "Сеть",
     "lifetimeZero": "0ms",
     "lifetime": "{minutes}м {seconds}с",
     "autoRefresh": {
@@ -67,18 +67,7 @@
       "profitPercent": "Профит",
       "spreadPercent": "Спред",
       "lifetimeMs": "Длительность"
-    },
-    "transferOpen": "вывод открыт",
-    "transferCheck": "проверь вывод",
-    "transferFee": "комиссия ${fee}",
-    "transferTime": "~{minutes} мин",
-    "transferMin": "мин. ${min}",
-    "withdraw_yes": "вывод есть",
-    "withdraw_no": "вывода нет",
-    "withdraw_unknown": "проверь вывод",
-    "deposit_yes": "ввод есть",
-    "deposit_no": "ввода нет",
-    "deposit_unknown": "проверь ввод"
+    }
   },
   "NotFound": {
     "message": "Страница не найдена"
@@ -97,56 +86,5 @@
     "HTTP_STATUS": "Ошибка запроса: {status}",
     "STATUS_CHECK": "Ошибка проверки статуса: {status}",
     "LOGIN_STATUS": "Ошибка входа: {status}"
-  },
-  "Tabs": {
-    "spot": "Спот — спот",
-    "futures": "Фьючи — фьючи"
-  },
-  "Futures": {
-    "title": "Арбитраж фьючерсов",
-    "searchPlaceholder": "Поиск пары, биржи",
-    "sortBy": "Сортировать:",
-    "pair": "Монета",
-    "long": "Лонг (купить)",
-    "short": "Шорт (продать)",
-    "spread": "Спред",
-    "funding": "Фандинг",
-    "profit": "Профит",
-    "lifetime": "Длительность",
-    "in": "через {minutes} мин",
-    "perDay": "за сутки",
-    "on": "на",
-    "fundingAgainst": "Фандинг против вас",
-    "wideSpread": "Широкий спред",
-    "sort": {
-      "profitPct": "профит",
-      "spreadPct": "спред",
-      "fundingNextPct": "фандинг",
-      "lifetimeMs": "длительность",
-      "dayTotalPct": "с фандингом"
-    },
-    "route": "Купить → продать",
-    "count": "Связок",
-    "bestSpread": "Лучший спред",
-    "onePerToken": "Один спред на монету",
-    "hoursMinutes": "{hours} ч {minutes} мин",
-    "minutes": "{minutes} мин",
-    "total": "За сутки с фандингом",
-    "eats": "фандинг съест профит за ≈{hours} ч"
-  },
-  "Theme": {
-    "dark": "Тёмная тема",
-    "light": "Светлая тема"
-  },
-  "Blacklist": {
-    "hide": "Скрыть {coin}",
-    "hidden": "Скрытые:",
-    "show": "Вернуть {coin}",
-    "clear": "Вернуть все"
-  },
-  "Calculator": {
-    "amount": "Моя сумма, $",
-    "yours": "на ${amount}:",
-    "thin": "стакан тянет только ${available}"
   }
 }
