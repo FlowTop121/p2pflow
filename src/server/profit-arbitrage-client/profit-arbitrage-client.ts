@@ -2,20 +2,20 @@ import type {
   ProfitArbitrageAuthCache,
   ProfitArbitrageLoginResponse,
   ProfitArbitrageRawWebDataRow,
+  ProfitArbitrageResponse,
 } from "@/server/profit-arbitrage-client/profit-arbitrage-client.types";
 import {
   PROFIT_ARBITRAGE_DEFAULT_BLACKLISTED_CURRENCIES,
-  PROFIT_ARBITRAGE_DEFAULT_BUY_NETWORKS_STATUS,
   PROFIT_ARBITRAGE_DEFAULT_EXCHANGES,
   PROFIT_ARBITRAGE_DEFAULT_FID,
-  PROFIT_ARBITRAGE_DEFAULT_NETWORKS_COMPATIBILITY,
   PROFIT_ARBITRAGE_DEFAULT_SELL_EXCHANGES,
-  PROFIT_ARBITRAGE_DEFAULT_SELL_NETWORKS_STATUS,
   PROFIT_ARBITRAGE_LOGIN_URL,
+  PROFIT_ARBITRAGE_MAX_ROWS,
   PROFIT_ARBITRAGE_MIN_REQUEST_INTERVAL_MS_DEFAULT,
   PROFIT_ARBITRAGE_TOKEN_TTL_FALLBACK_MS,
   PROFIT_ARBITRAGE_WEBDATA_URL,
 } from "@/server/profit-arbitrage-client/profit-arbitrage-client.constants";
+import { toWebDataRow } from "@/server/profit-arbitrage-client/to-web-data-row";
 import { decodeJwtExp } from "@/server/profit-arbitrage-client/profit-arbitrage-client.utils";
 
 let cachedAuth: ProfitArbitrageAuthCache = null;
@@ -78,48 +78,43 @@ async function fetchAccessToken(): Promise<string> {
   return cachedAuth.token;
 }
 
-function makeWebDataParams(limit: number): URLSearchParams {
-  const buyExchanges =
-    process.env.PROFIT_ARBITRAGE_BUY_EXCHANGES ??
-    PROFIT_ARBITRAGE_DEFAULT_EXCHANGES;
-  const sellExchanges =
-    process.env.PROFIT_ARBITRAGE_SELL_EXCHANGES ??
-    PROFIT_ARBITRAGE_DEFAULT_SELL_EXCHANGES;
-  const fid = process.env.PROFIT_ARBITRAGE_FID ?? PROFIT_ARBITRAGE_DEFAULT_FID;
-  const whitelistedCurrencies =
-    process.env.PROFIT_ARBITRAGE_WHITELISTED_CURRENCIES ?? "";
-  const blacklistedCurrencies =
-    process.env.PROFIT_ARBITRAGE_BLACKLISTED_CURRENCIES ??
-    PROFIT_ARBITRAGE_DEFAULT_BLACKLISTED_CURRENCIES;
-  const networksCompatibility =
-    process.env.PROFIT_ARBITRAGE_NETWORKS_COMPATIBILITY ??
-    PROFIT_ARBITRAGE_DEFAULT_NETWORKS_COMPATIBILITY;
-  const buyNetworksStatus =
-    process.env.PROFIT_ARBITRAGE_BUY_NETWORKS_STATUS ??
-    PROFIT_ARBITRAGE_DEFAULT_BUY_NETWORKS_STATUS;
-  const sellNetworksStatus =
-    process.env.PROFIT_ARBITRAGE_SELL_NETWORKS_STATUS ??
-    PROFIT_ARBITRAGE_DEFAULT_SELL_NETWORKS_STATUS;
+// Names used by the old API (and possibly still set in env vars).
+const RENAMED_EXCHANGES: Record<string, string> = { okex: "okx", huobi: "htx" };
 
+function toSpotVenues(list: string): string {
+  return list
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean)
+    .map((name) => `${RENAMED_EXCHANGES[name] ?? name}:spot`)
+    .join(",");
+}
+
+function makeWebDataParams(): URLSearchParams {
   return new URLSearchParams({
-    buy_exchanges: buyExchanges,
-    sell_exchanges: sellExchanges,
-    whitelisted_currencies: whitelistedCurrencies,
-    blacklisted_currencies: blacklistedCurrencies,
-    networks_compatibility: networksCompatibility,
-    buy_networks_status: buyNetworksStatus,
-    sell_networks_status: sellNetworksStatus,
-    fid,
-    lang: "en",
-    limit: String(limit),
+    strategies: "spot-spot",
+    limit: String(PROFIT_ARBITRAGE_MAX_ROWS),
+    minEntryUsd: "0",
+    buyExchanges: toSpotVenues(
+      process.env.PROFIT_ARBITRAGE_BUY_EXCHANGES ??
+        PROFIT_ARBITRAGE_DEFAULT_EXCHANGES,
+    ),
+    sellExchanges: toSpotVenues(
+      process.env.PROFIT_ARBITRAGE_SELL_EXCHANGES ??
+        PROFIT_ARBITRAGE_DEFAULT_SELL_EXCHANGES,
+    ),
+    excludeAssets:
+      process.env.PROFIT_ARBITRAGE_BLACKLISTED_CURRENCIES ??
+      PROFIT_ARBITRAGE_DEFAULT_BLACKLISTED_CURRENCIES,
+    includeProbable: "true",
+    requireTransfer: "true",
+    fid: process.env.PROFIT_ARBITRAGE_FID ?? PROFIT_ARBITRAGE_DEFAULT_FID,
   });
 }
 
-export async function fetchProfitArbitrageWebData(
-  limit: number,
-): Promise<ProfitArbitrageRawWebDataRow[]> {
+export async function fetchProfitArbitrageWebData(): Promise<ProfitArbitrageRawWebDataRow[]> {
   const token = await fetchAccessToken();
-  const params = makeWebDataParams(limit);
+  const params = makeWebDataParams();
   const cacheKey = params.toString();
   const now = Date.now();
 
@@ -152,10 +147,12 @@ export async function fetchProfitArbitrageWebData(
       throw new Error(`Webdata request failed with ${response.status}`);
     }
 
-    const payload = (await response.json()) as ProfitArbitrageRawWebDataRow[];
-    if (!Array.isArray(payload)) {
+    const body = (await response.json()) as ProfitArbitrageResponse;
+    const items = body.strategies?.["spot-spot"];
+    if (!Array.isArray(items)) {
       throw new Error("Unexpected webdata response format");
     }
+    const payload = items.map(toWebDataRow);
 
     webDataCache = {
       key: cacheKey,

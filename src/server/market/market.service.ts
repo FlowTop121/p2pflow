@@ -294,7 +294,7 @@ export async function getMarketResponse(
 
   if (!useMockOnly) {
     try {
-      const livePayload = await fetchProfitArbitrageWebData(limit);
+      const livePayload = await fetchProfitArbitrageWebData();
       const normalizedLiveRows = livePayload.map((row, index) =>
         normalizeLiveRow(row, index),
       );
