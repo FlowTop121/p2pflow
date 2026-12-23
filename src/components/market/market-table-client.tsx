@@ -23,6 +23,11 @@ import {
   MANDATORY_MARKET_COLUMNS,
 } from "@/lib/market-table-columns";
 import { CoinIcon } from "@/components/market/coin-icon";
+import {
+  HiddenCoinsBar,
+  HideCoinButton,
+  useHiddenCoins,
+} from "@/components/market/hidden-coins";
 import { MarketTabs } from "@/components/market/market-tabs";
 import { ChevronDown, ChevronUp, Settings } from "lucide-react";
 
@@ -109,6 +114,7 @@ function PairWithLogo({ row }: { row: MarketRow }) {
     <div className="inline-flex max-w-full items-center gap-2.5 whitespace-nowrap">
       <CoinIcon key={row.pair} pair={row.pair} />
       <span className="min-w-0 font-semibold">{row.pair.replace("-", "/")}</span>
+      <HideCoinButton pair={row.pair} />
     </div>
   );
 }
@@ -170,6 +176,7 @@ export function MarketTableClient() {
   const tCommon = useTranslations("Common");
 
   const [allRows, setRows] = useState<MarketRow[]>([]);
+  const { hidden } = useHiddenCoins();
   const [onePerToken, setOnePerToken] = useState(false);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortBy>("profitPercent");
@@ -190,14 +197,15 @@ export function MarketTableClient() {
   >(defaultMarketColumnHidden);
 
   const rows = useMemo(() => {
-    if (!onePerToken) return allRows;
+    const shown = allRows.filter((row) => !hidden.has(row.pair.split("-")[0]));
+    if (!onePerToken) return shown;
     const seen = new Set<string>();
-    return allRows.filter((row) => {
+    return shown.filter((row) => {
       if (seen.has(row.pair)) return false;
       seen.add(row.pair);
       return true;
     });
-  }, [allRows, onePerToken]);
+  }, [allRows, onePerToken, hidden]);
 
   const best = rows.reduce<MarketRow | null>(
     (top, row) => (top && top.spreadPercent >= row.spreadPercent ? top : row),
@@ -722,6 +730,8 @@ export function MarketTableClient() {
             {tf("onePerToken")}
           </label>
         </div>
+
+        <HiddenCoinsBar />
 
         {isLoading ? (
           <div className="py-8 text-sm text-zinc-500">{t("loading")}</div>

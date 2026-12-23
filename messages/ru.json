@@ -119,5 +119,15 @@
     "onePerToken": "Один спред на монету",
     "hoursMinutes": "{hours} ч {minutes} мин",
     "minutes": "{minutes} мин"
+  },
+  "Theme": {
+    "dark": "Тёмная тема",
+    "light": "Светлая тема"
+  },
+  "Blacklist": {
+    "hide": "Скрыть {coin}",
+    "hidden": "Скрытые:",
+    "show": "Вернуть {coin}",
+    "clear": "Вернуть все"
   }
 }

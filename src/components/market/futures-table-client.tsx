@@ -8,6 +8,11 @@ import {
   toolbarSelectClassName,
 } from "@/components/locale-switcher";
 import { CoinIcon } from "@/components/market/coin-icon";
+import {
+  HiddenCoinsBar,
+  HideCoinButton,
+  useHiddenCoins,
+} from "@/components/market/hidden-coins";
 import { MarketTabs } from "@/components/market/market-tabs";
 import type { FuturesLeg, FuturesResponse, FuturesRow } from "@/types/futures";
 
@@ -58,6 +63,7 @@ export function FuturesTableClient() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [refreshSeconds, setRefreshSeconds] = useState(0);
   const [now, setNow] = useState(0);
+  const { hidden } = useHiddenCoins();
   const [onePerToken, setOnePerToken] = useState(false);
 
   useEffect(() => {
@@ -100,6 +106,7 @@ export function FuturesTableClient() {
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase();
     const sorted = rows
+      .filter((row) => !hidden.has(row.pair.split("-")[0]))
       .filter((row) =>
         `${row.pair} ${row.long.exchange} ${row.short.exchange}`
           .toLowerCase()
@@ -119,7 +126,7 @@ export function FuturesTableClient() {
       seen.add(row.pair);
       return true;
     });
-  }, [rows, search, sortBy, ascending, onePerToken]);
+  }, [rows, search, sortBy, ascending, onePerToken, hidden]);
 
   const best = visible.reduce<FuturesRow | null>(
     (top, row) => (top && top.spreadPct >= row.spreadPct ? top : row),
@@ -250,6 +257,7 @@ export function FuturesTableClient() {
             </span>
           ))}
         </div>
+        <HideCoinButton pair={row.pair} />
       </div>
     );
   }
@@ -333,6 +341,8 @@ export function FuturesTableClient() {
             {t("onePerToken")}
           </label>
         </div>
+
+        <HiddenCoinsBar />
 
         {loading ? (
           <div className="py-8 text-sm text-zinc-500">{tm("loading")}</div>

@@ -119,5 +119,15 @@
     "onePerToken": "Jeden spread na monetę",
     "hoursMinutes": "{hours} godz. {minutes} min",
     "minutes": "{minutes} min"
+  },
+  "Theme": {
+    "dark": "Ciemny motyw",
+    "light": "Jasny motyw"
+  },
+  "Blacklist": {
+    "hide": "Ukryj {coin}",
+    "hidden": "Ukryte:",
+    "show": "Przywróć {coin}",
+    "clear": "Przywróć wszystkie"
   }
 }

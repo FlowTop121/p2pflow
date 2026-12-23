@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Link, usePathname } from "@/i18n/navigation";
 
 const TABS = [
@@ -13,7 +14,8 @@ export function MarketTabs() {
   const t = useTranslations("Tabs");
 
   return (
-    <nav className="mb-5 flex gap-1 rounded-lg bg-zinc-100 p-1 sm:w-max">
+    <div className="mb-5 flex items-center justify-between gap-2">
+    <nav className="flex flex-1 gap-1 rounded-lg bg-zinc-100 p-1 sm:flex-none">
       {TABS.map((tab) => {
         const active = pathname === tab.href;
         return (
@@ -32,5 +34,7 @@ export function MarketTabs() {
         );
       })}
     </nav>
+    <ThemeToggle />
+    </div>
   );
 }

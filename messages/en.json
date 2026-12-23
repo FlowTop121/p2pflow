@@ -119,5 +119,15 @@
     "onePerToken": "One spread per coin",
     "hoursMinutes": "{hours} h {minutes} min",
     "minutes": "{minutes} min"
+  },
+  "Theme": {
+    "dark": "Dark theme",
+    "light": "Light theme"
+  },
+  "Blacklist": {
+    "hide": "Hide {coin}",
+    "hidden": "Hidden:",
+    "show": "Show {coin}",
+    "clear": "Show all"
   }
 }
