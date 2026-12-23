@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
 import { arcwaysUrl } from "@/lib/arcways-url";
 
 /*
@@ -15,7 +14,6 @@ const AREA = { left: 20, top: 142, width: 1394, height: 833 };
 const MIN_CROP_WIDTH = 700;
 
 export function ArcwaysFrame({ coin, long, short }: { coin: string; long: string; short: string }) {
-  const t = useTranslations("Spread");
   const url = arcwaysUrl(coin, long, short);
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -59,9 +57,6 @@ export function ArcwaysFrame({ coin, long, short }: { coin: string; long: string
           />
         ) : null}
       </div>
-      <a href={url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs text-zinc-500 underline">
-        {t("partnerNote")} ↗
-      </a>
     </div>
   );
 }
