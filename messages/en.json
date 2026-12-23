@@ -49,7 +49,7 @@
     "mobileLifetime": "Lifetime:",
     "thBuyExchange": "Buy exchange",
     "thSellExchange": "Sell exchange",
-    "thNetwork": "Network",
+    "thNetwork": "Withdrawal (network)",
     "lifetimeZero": "0ms",
     "lifetime": "{minutes}m {seconds}s",
     "autoRefresh": {
@@ -67,7 +67,12 @@
       "profitPercent": "Profit",
       "spreadPercent": "Spread",
       "lifetimeMs": "Lifetime"
-    }
+    },
+    "transferOpen": "withdrawal open",
+    "transferCheck": "check withdrawal",
+    "transferFee": "fee ${fee}",
+    "transferTime": "~{minutes} min",
+    "transferMin": "min ${min}"
   },
   "NotFound": {
     "message": "Page not found"

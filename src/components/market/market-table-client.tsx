@@ -113,6 +113,43 @@ function WithdrawalNetworksCell({
   );
 }
 
+function TransferInfo({ row }: { row: MarketRow }) {
+  const t = useTranslations("Market");
+  if (!row.transfers?.length) {
+    return <WithdrawalNetworksCell entries={row.withdrawalNetworkEntries} />;
+  }
+  return (
+    <span className="inline-flex flex-col gap-1.5">
+      {row.transfers.map((item) => {
+        const ok = item.open && item.verified;
+        return (
+          <span key={item.network} className="block">
+            <span
+              className={`inline-block rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap ${
+                ok
+                  ? "bg-(--color-green-bg) text-(--color-green)"
+                  : "border border-amber-300 text-amber-700"
+              }`}
+            >
+              {ok ? "✓" : "?"} {item.network}
+            </span>
+            <span className="mt-0.5 block text-xs text-zinc-500">
+              {[
+                ok ? t("transferOpen") : t("transferCheck"),
+                item.feeUsd != null ? t("transferFee", { fee: item.feeUsd.toFixed(2) }) : null,
+                item.minutes != null ? t("transferTime", { minutes: Math.ceil(item.minutes) }) : null,
+                item.minUsd != null ? t("transferMin", { min: item.minUsd.toFixed(2) }) : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 function PairWithLogo({ row }: { row: MarketRow }) {
   return (
     <div className="inline-flex max-w-full items-center gap-2.5 whitespace-nowrap">
@@ -537,7 +574,7 @@ export function MarketTableClient() {
       case "withdrawalNetwork":
         return (
           <td key={key} className={`${tableBodyCell} text-zinc-800`}>
-            <WithdrawalNetworksCell entries={row.withdrawalNetworkEntries} />
+            <TransferInfo row={row} />
           </td>
         );
       default: {
@@ -613,7 +650,7 @@ export function MarketTableClient() {
         return (
           <span key={key} className={`col-span-2 ${textLine}`}>
             {t("mobileNetwork")}{" "}
-            <WithdrawalNetworksCell entries={row.withdrawalNetworkEntries} />
+            <TransferInfo row={row} />
           </span>
         );
       default: {

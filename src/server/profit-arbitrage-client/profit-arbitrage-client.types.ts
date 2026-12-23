@@ -13,6 +13,7 @@ export type ProfitArbitrageRawChain = {
 };
 
 export type ProfitArbitrageRawWebDataRow = {
+  transfers?: import("@/types/market").MarketTransfer[];
   cmcid?: number | string;
   symbol?: string;
   uniSymbol?: string;
@@ -49,6 +50,8 @@ export type ProfitArbitrageSide = {
 };
 
 export type ProfitArbitrageRoute = {
+  confidence?: string | null;
+  withdrawMin?: number | null;
   network: string;
   withdrawEnabled?: boolean;
   depositEnabled?: boolean;

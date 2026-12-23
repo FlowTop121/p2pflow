@@ -49,7 +49,7 @@
     "mobileLifetime": "Czas trwania:",
     "thBuyExchange": "Giełda kupna",
     "thSellExchange": "Giełda sprzedaży",
-    "thNetwork": "Sieć",
+    "thNetwork": "Wypłata (sieć)",
     "lifetimeZero": "0ms",
     "lifetime": "{minutes}min {seconds}s",
     "autoRefresh": {
@@ -67,7 +67,12 @@
       "profitPercent": "Zysk",
       "spreadPercent": "Spread",
       "lifetimeMs": "Czas trwania"
-    }
+    },
+    "transferOpen": "wypłata otwarta",
+    "transferCheck": "sprawdź wypłatę",
+    "transferFee": "opłata ${fee}",
+    "transferTime": "~{minutes} min",
+    "transferMin": "min. ${min}"
   },
   "NotFound": {
     "message": "Nie znaleziono strony"

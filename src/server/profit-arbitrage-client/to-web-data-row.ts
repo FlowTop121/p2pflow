@@ -41,5 +41,16 @@ export function toWebDataRow(
     lifetime: item.openForMs,
     chainsBuy: chains,
     chainsSell: chains,
+    transfers: (item.transfer?.routes ?? [])
+      .filter((r) => r.withdrawEnabled !== false && r.depositEnabled !== false)
+      .sort((a, b) => (b.expectedProfitUsd ?? 0) - (a.expectedProfitUsd ?? 0))
+      .map((r) => ({
+        network: r.network,
+        open: r.withdrawEnabled === true && r.depositEnabled === true,
+        verified: r.confidence === "verified",
+        feeUsd: r.withdrawFeeUsd ?? null,
+        minutes: r.depositMinutes ?? null,
+        minUsd: r.withdrawMin != null ? r.withdrawMin * item.buy.price : null,
+      })),
   };
 }

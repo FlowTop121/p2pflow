@@ -9,6 +9,16 @@ export type SortBy =
 
 export type SortOrder = "asc" | "desc";
 
+export type MarketTransfer = {
+  network: string;
+  /** Withdrawal and deposit are both reported as enabled. */
+  open: boolean;
+  verified: boolean;
+  feeUsd: number | null;
+  minutes: number | null;
+  minUsd: number | null;
+};
+
 export type MarketRow = {
   id: string;
   pair: string;
@@ -23,6 +33,7 @@ export type MarketRow = {
   spreadPercent: number;
   lifetimeMs: number;
   network: string;
+  transfers?: MarketTransfer[];
   withdrawalNetworkEntries: Array<{
     text: string;
     expectedProfitIndex: number;

@@ -4,13 +4,13 @@ export const MARKET_COLUMN_KEYS = [
   "pair",
   "buyExchange",
   "sellExchange",
+  "withdrawalNetwork",
   "buyRate",
   "sellRate",
   "volume24hUsd",
   "profitPercent",
   "spreadPercent",
   "lifetimeMs",
-  "withdrawalNetwork",
 ] as const;
 
 export type MarketColumnKey = (typeof MARKET_COLUMN_KEYS)[number];

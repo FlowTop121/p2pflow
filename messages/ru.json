@@ -49,7 +49,7 @@
     "mobileLifetime": "Длительность:",
     "thBuyExchange": "Биржа покупки",
     "thSellExchange": "Биржа продажи",
-    "thNetwork": "Сеть",
+    "thNetwork": "Вывод (сеть)",
     "lifetimeZero": "0ms",
     "lifetime": "{minutes}м {seconds}с",
     "autoRefresh": {
@@ -67,7 +67,12 @@
       "profitPercent": "Профит",
       "spreadPercent": "Спред",
       "lifetimeMs": "Длительность"
-    }
+    },
+    "transferOpen": "вывод открыт",
+    "transferCheck": "проверь вывод",
+    "transferFee": "комиссия ${fee}",
+    "transferTime": "~{minutes} мин",
+    "transferMin": "мин. ${min}"
   },
   "NotFound": {
     "message": "Страница не найдена"

@@ -49,7 +49,7 @@
     "mobileLifetime": "Тривалість:",
     "thBuyExchange": "Біржа купівлі",
     "thSellExchange": "Біржа продажу",
-    "thNetwork": "Мережа",
+    "thNetwork": "Вивід (мережа)",
     "lifetimeZero": "0ms",
     "lifetime": "{minutes}хв {seconds}с",
     "autoRefresh": {
@@ -67,7 +67,12 @@
       "profitPercent": "Профіт",
       "spreadPercent": "Спред",
       "lifetimeMs": "Тривалість"
-    }
+    },
+    "transferOpen": "вивід відкритий",
+    "transferCheck": "перевір вивід",
+    "transferFee": "комісія ${fee}",
+    "transferTime": "~{minutes} хв",
+    "transferMin": "мін. ${min}"
   },
   "NotFound": {
     "message": "Сторінку не знайдено"
