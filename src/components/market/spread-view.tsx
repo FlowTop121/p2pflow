@@ -6,6 +6,7 @@ import { CoinIcon } from "@/components/market/coin-icon";
 import { MarketTabs } from "@/components/market/market-tabs";
 import { SpreadChart, type SpreadPoint } from "@/components/market/spread-chart";
 import { Link, useRouter } from "@/i18n/navigation";
+import { arcwaysUrl } from "@/lib/arcways-url";
 import { SPREAD_RANGES, type SpreadRange } from "@/lib/spread-ranges";
 import type { BookLevel, OrderBook, SpreadResponse } from "@/types/spread";
 
@@ -148,6 +149,14 @@ export function SpreadView({ coin, long, short }: Props) {
           <span className="text-sm font-medium text-zinc-500">
             {long.toUpperCase()} → {short.toUpperCase()}
           </span>
+          <a
+            href={arcwaysUrl(coin, long, short)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-lg border border-zinc-200 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+          >
+            Arcways ↗
+          </a>
         </h1>
 
         {failed || data?.errors.length ? (

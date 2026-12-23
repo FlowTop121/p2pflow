@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
+import { arcwaysUrl } from "@/lib/arcways-url";
 import { isSpreadExchange } from "@/lib/spread-exchanges";
 import {
   LocaleSwitcher,
@@ -302,6 +303,14 @@ export function FuturesTableClient() {
           ))}
         </div>
         {chartLink(row)}
+        <a
+          href={arcwaysUrl(row.pair.split("-")[0], row.long.exchange, row.short.exchange)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-lg border border-zinc-200 px-2 py-1 text-xs font-medium whitespace-nowrap text-zinc-700 hover:bg-zinc-50"
+        >
+          Arcways ↗
+        </a>
         <HideCoinButton pair={row.pair} />
       </div>
     );
