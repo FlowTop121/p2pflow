@@ -7,12 +7,21 @@ import {
   LocaleSwitcher,
   toolbarSelectClassName,
 } from "@/components/locale-switcher";
+import { CoinIcon } from "@/components/market/coin-icon";
 import { MarketTabs } from "@/components/market/market-tabs";
 import type { FuturesLeg, FuturesResponse, FuturesRow } from "@/types/futures";
 
 const REFRESH_SECONDS = [0, 5, 10, 15, 30] as const;
 const SORT_KEYS = ["profitPct", "spreadPct", "fundingNextPct", "lifetimeMs"] as const;
-type SortKey = (typeof SORT_KEYS)[number];
+type SortKey = (typeof SORT_KEYS)[number] | "pair";
+const COLUMNS: ReadonlyArray<{ label: string; sort?: SortKey }> = [
+  { label: "pair", sort: "pair" },
+  { label: "route" },
+  { label: "spread", sort: "spreadPct" },
+  { label: "funding", sort: "fundingNextPct" },
+  { label: "profit", sort: "profitPct" },
+  { label: "lifetime", sort: "lifetimeMs" },
+];
 
 const controlClass =
   "h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 shadow-sm";
@@ -45,6 +54,7 @@ export function FuturesTableClient() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortKey>("profitPct");
+  const [ascending, setAscending] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [refreshSeconds, setRefreshSeconds] = useState(0);
   const [now, setNow] = useState(0);
@@ -95,7 +105,13 @@ export function FuturesTableClient() {
           .toLowerCase()
           .includes(query),
       )
-      .sort((a, b) => (b[sortBy] ?? -Infinity) - (a[sortBy] ?? -Infinity));
+      .sort((a, b) => {
+        const diff =
+          sortBy === "pair"
+            ? a.pair.localeCompare(b.pair)
+            : (a[sortBy] ?? -Infinity) - (b[sortBy] ?? -Infinity);
+        return ascending ? diff : -diff;
+      });
     if (!onePerToken) return sorted;
     const seen = new Set<string>();
     return sorted.filter((row) => {
@@ -103,13 +119,19 @@ export function FuturesTableClient() {
       seen.add(row.pair);
       return true;
     });
-  }, [rows, search, sortBy, onePerToken]);
+  }, [rows, search, sortBy, ascending, onePerToken]);
 
   const best = visible.reduce<FuturesRow | null>(
     (top, row) => (top && top.spreadPct >= row.spreadPct ? top : row),
     null,
   );
   const maxSpread = best?.spreadPct || 1;
+
+  function toggleSort(key: SortKey) {
+    if (key === sortBy) return setAscending((value) => !value);
+    setSortBy(key);
+    setAscending(key === "pair");
+  }
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -217,9 +239,7 @@ export function FuturesTableClient() {
     ].filter(Boolean);
     return (
       <div className="flex items-center gap-2.5 text-left">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-semibold text-zinc-600">
-          {row.pair.charAt(0)}
-        </span>
+        <CoinIcon key={row.pair} pair={row.pair} />
         <div>
           <div className="font-semibold whitespace-nowrap text-zinc-950">
             {row.pair.replace("-", "/")}
@@ -256,8 +276,11 @@ export function FuturesTableClient() {
           </select>
           <select
             value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortKey)}
-            className={toolbarSelectClassName}
+            onChange={(e) => {
+              setSortBy(e.target.value as SortKey);
+              setAscending(false);
+            }}
+            className={`${toolbarSelectClassName} md:hidden`}
           >
             {SORT_KEYS.map((key) => (
               <option key={key} value={key}>
@@ -338,8 +361,19 @@ export function FuturesTableClient() {
               <table className="w-max min-w-full border-collapse">
                 <thead>
                   <tr>
-                    {(["pair", "route", "spread", "funding", "profit", "lifetime"] as const).map((key) => (
-                      <th key={key} className={th}>{t(key)}</th>
+                    {COLUMNS.map(({ label, sort }) => (
+                      <th key={label} className={th}>
+                        {sort ? (
+                          <button type="button" onClick={() => toggleSort(sort)} className="inline-flex cursor-pointer items-center gap-1 hover:text-zinc-900">
+                            {t(label)}
+                            <span aria-hidden className={sortBy === sort ? "text-zinc-900" : "text-zinc-300"}>
+                              {sortBy === sort ? (ascending ? "↑" : "↓") : "↕"}
+                            </span>
+                          </button>
+                        ) : (
+                          t(label)
+                        )}
+                      </th>
                     ))}
                   </tr>
                 </thead>

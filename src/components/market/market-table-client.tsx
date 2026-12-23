@@ -22,9 +22,9 @@ import {
   marketColumnMessageKey,
   MANDATORY_MARKET_COLUMNS,
 } from "@/lib/market-table-columns";
+import { CoinIcon } from "@/components/market/coin-icon";
 import { MarketTabs } from "@/components/market/market-tabs";
 import { ChevronDown, ChevronUp, Settings } from "lucide-react";
-import Image from "next/image";
 
 type ApiResponse = {
   rows: MarketRow[];
@@ -41,7 +41,6 @@ type ApiResponse = {
 };
 
 const AUTO_REFRESH_VALUES = [0, 5, 10, 15, 30] as const;
-const COIN_ICON_BASE = "https://s3.arbitragescanner.io/w/coin";
 
 const toolbarButtonClass =
   "inline-flex h-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 px-3 text-sm font-medium text-zinc-800 shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-400";
@@ -105,43 +104,59 @@ function WithdrawalNetworksCell({
   );
 }
 
-function pairInitial(pair: string): string {
-  const base = pair.split("-")[0]?.trim() || pair;
-  const ch = base.charAt(0);
-  return ch ? ch.toUpperCase() : "?";
+function PairWithLogo({ row }: { row: MarketRow }) {
+  return (
+    <div className="inline-flex max-w-full items-center gap-2.5 whitespace-nowrap">
+      <CoinIcon key={row.pair} pair={row.pair} />
+      <span className="min-w-0 font-semibold">{row.pair.replace("-", "/")}</span>
+    </div>
+  );
 }
 
-function PairWithLogo({ row }: { row: MarketRow }) {
-  const cmcid = row.cmcid;
-  const hasIconId = cmcid != null && cmcid > 0;
-  const [imgFailed, setImgFailed] = useState(false);
-
-  const showImage = hasIconId && !imgFailed;
-  const initial = pairInitial(row.pair);
-
+function ExchangeName({ name, kind }: { name: string; kind: "buy" | "sell" }) {
   return (
-    <div className="inline-flex max-w-full items-center gap-2 whitespace-nowrap">
-      <div className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full bg-zinc-200">
-        {showImage ? (
-          <Image
-            src={`${COIN_ICON_BASE}/${cmcid}.png`}
-            alt=""
-            className="h-full w-full object-cover"
-            loading="lazy"
-            fetchPriority="low"
-            decoding="async"
-            onError={() => setImgFailed(true)}
-            width={24}
-            height={24}
-          />
-        ) : null}
-        {!showImage ? (
-          <span className="absolute inset-0 flex items-center justify-center text-[11px] font-semibold text-zinc-600">
-            {initial}
-          </span>
-        ) : null}
+    <span className="inline-flex items-center gap-2 font-medium whitespace-nowrap">
+      <span
+        aria-hidden
+        className={`flex h-5 w-5 items-center justify-center rounded text-xs ${
+          kind === "buy"
+            ? "bg-(--color-green-bg) text-(--color-green)"
+            : "bg-(--color-red-bg) text-(--color-red)"
+        }`}
+      >
+        {kind === "buy" ? "↙" : "↗"}
+      </span>
+      {name.toUpperCase()}
+    </span>
+  );
+}
+
+function ProfitValue({ row }: { row: MarketRow }) {
+  const [main, ...rest] = row.profitDisplay.split(" (");
+  return (
+    <span className="inline-block">
+      <span className="block text-base font-semibold">{main}</span>
+      {rest.length > 0 ? (
+        <span className="block text-xs font-normal text-zinc-500">
+          {rest.join(" (").replace(/\)$/, "")}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+function SpreadBar({ value, max }: { value: number; max: number }) {
+  const width = Math.max(4, Math.min(100, (value / max) * 100));
+  return (
+    <div className="mx-auto w-20">
+      <div
+        className={`text-base font-semibold ${value >= 0 ? "text-(--color-green)" : "text-(--color-red)"}`}
+      >
+        {formatPercent(value)}
       </div>
-      <span className="min-w-0">{row.pair}</span>
+      <div className="mt-1 h-1 rounded-full bg-zinc-100">
+        <div className="h-1 rounded-full bg-(--color-green)" style={{ width: `${width}%` }} />
+      </div>
     </div>
   );
 }
@@ -150,10 +165,12 @@ export function MarketTableClient() {
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("Market");
+  const tf = useTranslations("Futures");
   const tApi = useTranslations("ApiErrors");
   const tCommon = useTranslations("Common");
 
-  const [rows, setRows] = useState<MarketRow[]>([]);
+  const [allRows, setRows] = useState<MarketRow[]>([]);
+  const [onePerToken, setOnePerToken] = useState(false);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortBy>("profitPercent");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
@@ -171,6 +188,22 @@ export function MarketTableClient() {
   const [columnHidden, setColumnHidden] = useState<
     Record<MarketColumnKey, boolean>
   >(defaultMarketColumnHidden);
+
+  const rows = useMemo(() => {
+    if (!onePerToken) return allRows;
+    const seen = new Set<string>();
+    return allRows.filter((row) => {
+      if (seen.has(row.pair)) return false;
+      seen.add(row.pair);
+      return true;
+    });
+  }, [allRows, onePerToken]);
+
+  const best = rows.reduce<MarketRow | null>(
+    (top, row) => (top && top.spreadPercent >= row.spreadPercent ? top : row),
+    null,
+  );
+  const maxSpread = best?.spreadPercent || 1;
 
   const columnSettingsRef = useRef<HTMLDivElement>(null);
   const skipNextColumnPrefsPersist = useRef(true);
@@ -234,10 +267,15 @@ export function MarketTableClient() {
     if (ms <= 0) {
       return t("lifetimeZero");
     }
-    const totalSeconds = Math.floor(ms / 1000);
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-    return t("lifetime", { minutes, seconds });
+    const total = Math.floor(ms / 60000);
+    const hours = Math.floor(total / 60);
+    if (hours > 0) {
+      return tf("hoursMinutes", { hours, minutes: total % 60 });
+    }
+    if (total > 0) {
+      return tf("minutes", { minutes: total });
+    }
+    return t("lifetime", { minutes: 0, seconds: Math.floor(ms / 1000) });
   }
 
   function formatDataSource(source: "live" | "mock"): string {
@@ -393,7 +431,9 @@ export function MarketTableClient() {
                   aria-hidden
                 />
               )
-            ) : null}
+            ) : (
+              <span aria-hidden className="text-zinc-300">↕</span>
+            )}
           </button>
         </th>
       );
@@ -414,7 +454,7 @@ export function MarketTableClient() {
             key={key}
             className={`${tableBodyCell} font-semibold text-zinc-950 tabular-nums whitespace-nowrap`}
           >
-            <PairWithLogo key={`${row.id}-${row.cmcid ?? ""}`} row={row} />
+            <PairWithLogo row={row} />
           </td>
         );
       case "buyRate":
@@ -423,7 +463,7 @@ export function MarketTableClient() {
             key={key}
             className={`${tableBodyCell} tabular-nums text-zinc-800`}
           >
-            {formatRate(row.buyRate)}
+            ${formatRate(row.buyRate)}
           </td>
         );
       case "sellRate":
@@ -432,7 +472,7 @@ export function MarketTableClient() {
             key={key}
             className={`${tableBodyCell} tabular-nums text-zinc-800`}
           >
-            {formatRate(row.sellRate)}
+            ${formatRate(row.sellRate)}
           </td>
         );
       case "volume24hUsd":
@@ -454,23 +494,13 @@ export function MarketTableClient() {
                 : "text-(--color-red)"
             }`}
           >
-            {row.profitDisplay}
+            <ProfitValue row={row} />
           </td>
         );
       case "spreadPercent":
         return (
           <td key={key} className={tableBodyCell}>
-            <div dir="ltr" className="flex justify-center">
-              <span
-                className={`${spreadTagBase} ${
-                  row.spreadPercent >= 0
-                    ? "bg-(--color-green-bg) text-(--color-green)"
-                    : "bg-(--color-red-bg) text-(--color-red)"
-                }`}
-              >
-                {formatPercent(row.spreadPercent)}
-              </span>
-            </div>
+            <SpreadBar value={row.spreadPercent} max={maxSpread} />
           </td>
         );
       case "lifetimeMs":
@@ -482,13 +512,13 @@ export function MarketTableClient() {
       case "buyExchange":
         return (
           <td key={key} className={`${tableBodyCell} text-zinc-800`}>
-            {row.buyExchange}
+            <ExchangeName name={row.buyExchange} kind="buy" />
           </td>
         );
       case "sellExchange":
         return (
           <td key={key} className={`${tableBodyCell} text-zinc-800`}>
-            {row.sellExchange}
+            <ExchangeName name={row.sellExchange} kind="sell" />
           </td>
         );
       case "withdrawalNetwork":
@@ -676,6 +706,23 @@ export function MarketTableClient() {
           </div>
         ) : null}
 
+        <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl bg-zinc-50 px-4 py-3 text-sm text-zinc-500">
+          <span>
+            {tf("count")} <b className="text-zinc-950">{rows.length}</b>
+          </span>
+          {best ? (
+            <span>
+              {tf("bestSpread")}{" "}
+              <b className="text-(--color-green)">{formatPercent(best.spreadPercent)}</b>{" "}
+              <b className="text-zinc-950">{best.pair.replace("-", "/")}</b>
+            </span>
+          ) : null}
+          <label className="flex cursor-pointer items-center gap-2 sm:ml-auto">
+            <input type="checkbox" checked={onePerToken} onChange={(e) => setOnePerToken(e.target.checked)} />
+            {tf("onePerToken")}
+          </label>
+        </div>
+
         {isLoading ? (
           <div className="py-8 text-sm text-zinc-500">{t("loading")}</div>
         ) : null}
@@ -695,10 +742,7 @@ export function MarketTableClient() {
                 >
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <p className="min-w-0 text-sm font-semibold text-zinc-950">
-                      <PairWithLogo
-                        key={`${row.id}-${row.cmcid ?? ""}`}
-                        row={row}
-                      />
+                      <PairWithLogo row={row} />
                     </p>
                     {showMobileProfitInHeader ? (
                       <p
@@ -708,7 +752,7 @@ export function MarketTableClient() {
                             : "text-(--color-red)"
                         }`}
                       >
-                        {row.profitDisplay}
+                        <ProfitValue row={row} />
                       </p>
                     ) : null}
                   </div>
