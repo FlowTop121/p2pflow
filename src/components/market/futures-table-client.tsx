@@ -16,12 +16,13 @@ import {
 import {
   CalculatedProfit,
   CalculatorInput,
+  useCalculatorAmount,
 } from "@/components/market/calculator";
 import { MarketTabs } from "@/components/market/market-tabs";
 import type { FuturesLeg, FuturesResponse, FuturesRow } from "@/types/futures";
 
 const REFRESH_SECONDS = [0, 5, 10, 15, 30] as const;
-const SORT_KEYS = ["profitPct", "spreadPct", "fundingNextPct", "lifetimeMs"] as const;
+const SORT_KEYS = ["profitPct", "dayTotalPct", "spreadPct", "fundingNextPct", "lifetimeMs"] as const;
 type SortKey = (typeof SORT_KEYS)[number] | "pair";
 const COLUMNS: ReadonlyArray<{ label: string; sort?: SortKey }> = [
   { label: "pair", sort: "pair" },
@@ -29,6 +30,7 @@ const COLUMNS: ReadonlyArray<{ label: string; sort?: SortKey }> = [
   { label: "spread", sort: "spreadPct" },
   { label: "funding", sort: "fundingNextPct" },
   { label: "profit", sort: "profitPct" },
+  { label: "total", sort: "dayTotalPct" },
   { label: "lifetime", sort: "lifetimeMs" },
 ];
 
@@ -68,6 +70,7 @@ export function FuturesTableClient() {
   const [refreshSeconds, setRefreshSeconds] = useState(0);
   const [now, setNow] = useState(0);
   const { hidden } = useHiddenCoins();
+  const amount = useCalculatorAmount();
   const [onePerToken, setOnePerToken] = useState(false);
 
   useEffect(() => {
@@ -243,6 +246,26 @@ export function FuturesTableClient() {
     );
   }
 
+  function total(row: FuturesRow) {
+    if (row.dayTotalPct == null) return "—";
+    const size = amount || row.entryUsd;
+    return (
+      <div>
+        <div className={`text-base font-semibold ${tone(row.dayTotalPct)}`}>
+          {signed(row.dayTotalPct, 2)}
+        </div>
+        <div className="text-xs text-zinc-500">
+          ≈ ${((size * row.dayTotalPct) / 100).toFixed(2)} {t("on")} ${size.toFixed(0)}
+        </div>
+        {row.fundingEatsHours != null ? (
+          <div className="text-xs text-amber-700">
+            {t("eats", { hours: Math.max(1, Math.floor(row.fundingEatsHours)) })}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
   function pair(row: FuturesRow) {
     const badges = [
       row.risks.includes("wide_spread") ? t("wideSpread") : null,
@@ -364,9 +387,10 @@ export function FuturesTableClient() {
                     <div className="text-right">{profit(row)}</div>
                   </div>
                   {route(row)}
-                  <div className="mt-3 grid grid-cols-3 gap-3 border-t border-zinc-100 pt-3">
+                  <div className="mt-3 grid grid-cols-2 gap-3 border-t border-zinc-100 pt-3">
                     <div><div className="text-xs text-zinc-400">{t("spread")}</div>{spread(row)}</div>
                     <div><div className="text-xs text-zinc-400">{t("funding")}</div>{funding(row)}</div>
+                    <div><div className="text-xs text-zinc-400">{t("total")}</div>{total(row)}</div>
                     <div><div className="text-xs text-zinc-400">{t("lifetime")}</div>{lifetime(row.lifetimeMs)}</div>
                   </div>
                 </article>
@@ -401,6 +425,7 @@ export function FuturesTableClient() {
                       <td className={td}>{spread(row)}</td>
                       <td className={td}>{funding(row)}</td>
                       <td className={td}>{profit(row)}</td>
+                      <td className={td}>{total(row)}</td>
                       <td className={td}>{lifetime(row.lifetimeMs)}</td>
                     </tr>
                   ))}

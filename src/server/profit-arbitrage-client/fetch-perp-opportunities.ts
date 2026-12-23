@@ -34,6 +34,8 @@ function toLeg(side: RawPerpSide): FuturesLeg {
 }
 
 export function toFuturesRow(item: RawPerpOpportunity): FuturesRow {
+  const entryPct = item.bestEntry?.profitPct ?? 0;
+  const dailyPct = item.fundingDailyPct ?? null;
   return {
     id: `${item.asset}-${item.quote}-${item.buy.exchange}-${item.sell.exchange}`,
     pair: `${item.asset}-${item.quote}`,
@@ -48,5 +50,10 @@ export function toFuturesRow(item: RawPerpOpportunity): FuturesRow {
     fundingDailyPct: item.fundingDailyPct ?? null,
     lifetimeMs: item.openForMs ?? 0,
     risks: item.risks ?? [],
+    dayTotalPct: dailyPct == null ? null : entryPct + dailyPct,
+    fundingEatsHours:
+      dailyPct != null && dailyPct < 0 && entryPct > 0
+        ? (entryPct / -dailyPct) * 24
+        : null,
   };
 }

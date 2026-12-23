@@ -111,14 +111,17 @@
       "profitPct": "zysk",
       "spreadPct": "spread",
       "fundingNextPct": "funding",
-      "lifetimeMs": "czas"
+      "lifetimeMs": "czas",
+      "dayTotalPct": "z fundingiem"
     },
     "route": "Kup → sprzedaj",
     "count": "Połączenia",
     "bestSpread": "Najlepszy spread",
     "onePerToken": "Jeden spread na monetę",
     "hoursMinutes": "{hours} godz. {minutes} min",
-    "minutes": "{minutes} min"
+    "minutes": "{minutes} min",
+    "total": "Doba z fundingiem",
+    "eats": "funding zje zysk za ≈{hours} godz."
   },
   "Theme": {
     "dark": "Ciemny motyw",

@@ -5,6 +5,11 @@ import { useLocalPreference } from "@/lib/local-preference";
 
 const KEY = "calc-amount";
 
+export function useCalculatorAmount(): number {
+  const [stored] = useLocalPreference(KEY);
+  return Number(stored);
+}
+
 export function CalculatorInput() {
   const t = useTranslations("Calculator");
   const [amount, setAmount] = useLocalPreference(KEY);

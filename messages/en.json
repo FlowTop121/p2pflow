@@ -111,14 +111,17 @@
       "profitPct": "profit",
       "spreadPct": "spread",
       "fundingNextPct": "funding",
-      "lifetimeMs": "duration"
+      "lifetimeMs": "duration",
+      "dayTotalPct": "with funding"
     },
     "route": "Buy → sell",
     "count": "Routes",
     "bestSpread": "Best spread",
     "onePerToken": "One spread per coin",
     "hoursMinutes": "{hours} h {minutes} min",
-    "minutes": "{minutes} min"
+    "minutes": "{minutes} min",
+    "total": "One day with funding",
+    "eats": "funding eats the profit in ≈{hours} h"
   },
   "Theme": {
     "dark": "Dark theme",

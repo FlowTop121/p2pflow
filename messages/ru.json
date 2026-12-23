@@ -111,14 +111,17 @@
       "profitPct": "профит",
       "spreadPct": "спред",
       "fundingNextPct": "фандинг",
-      "lifetimeMs": "длительность"
+      "lifetimeMs": "длительность",
+      "dayTotalPct": "с фандингом"
     },
     "route": "Купить → продать",
     "count": "Связок",
     "bestSpread": "Лучший спред",
     "onePerToken": "Один спред на монету",
     "hoursMinutes": "{hours} ч {minutes} мин",
-    "minutes": "{minutes} мин"
+    "minutes": "{minutes} мин",
+    "total": "За сутки с фандингом",
+    "eats": "фандинг съест профит за ≈{hours} ч"
   },
   "Theme": {
     "dark": "Тёмная тема",

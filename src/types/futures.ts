@@ -19,6 +19,10 @@ export type FuturesRow = {
   fundingNextTsMs: number | null;
   fundingDailyPct: number | null;
   lifetimeMs: number;
+  /** Entry profit plus one day of funding at the current rates. */
+  dayTotalPct: number | null;
+  /** Hours until funding paid outweighs the entry profit. */
+  fundingEatsHours: number | null;
   risks: string[];
 };
 
