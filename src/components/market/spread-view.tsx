@@ -138,7 +138,7 @@ export function SpreadView({ coin, long, short }: Props) {
 
   return (
     <main className="min-h-screen p-3 md:p-6">
-      <section className="mx-auto w-full min-w-0 max-w-5xl rounded-2xl border border-zinc-100 bg-white p-4 shadow-sm md:p-6">
+      <section className="mx-auto w-full min-w-0 max-w-7xl rounded-2xl border border-zinc-100 bg-white p-4 shadow-sm md:p-6">
         <MarketTabs />
         <Link href="/futures" className="text-sm text-zinc-500 hover:text-zinc-900">
           ← {t("back")}

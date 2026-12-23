@@ -36,7 +36,7 @@ export default async function SpreadPage({ params, searchParams }: Props) {
   if (!isSpreadExchange(long) || !isSpreadExchange(short)) {
     return (
       <main className="min-h-screen p-3 md:p-6">
-        <section className="mx-auto w-full max-w-5xl rounded-2xl border border-zinc-100 bg-white p-4 shadow-sm md:p-6">
+        <section className="mx-auto w-full max-w-7xl rounded-2xl border border-zinc-100 bg-white p-4 shadow-sm md:p-6">
           <MarketTabs />
           <h1 className="mb-3 text-2xl font-bold text-zinc-950">
             {asset}/USDT{" "}
