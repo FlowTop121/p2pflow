@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
+import { isSpreadExchange } from "@/lib/spread-exchanges";
 import {
   LocaleSwitcher,
   toolbarSelectClassName,
@@ -266,6 +267,21 @@ export function FuturesTableClient() {
     );
   }
 
+  function chartLink(row: FuturesRow) {
+    const [coin, quote] = row.pair.split("-");
+    const long = row.long.exchange;
+    const short = row.short.exchange;
+    if (quote !== "USDT" || !isSpreadExchange(long) || !isSpreadExchange(short)) return null;
+    return (
+      <Link
+        href={{ pathname: `/futures/${coin}`, query: { long, short } }}
+        className="rounded-lg border border-zinc-200 px-2 py-1 text-xs font-medium whitespace-nowrap text-zinc-700 hover:bg-zinc-50"
+      >
+        📈 {t("chart")}
+      </Link>
+    );
+  }
+
   function pair(row: FuturesRow) {
     const badges = [
       row.risks.includes("wide_spread") ? t("wideSpread") : null,
@@ -285,6 +301,7 @@ export function FuturesTableClient() {
             </span>
           ))}
         </div>
+        {chartLink(row)}
         <HideCoinButton pair={row.pair} />
       </div>
     );

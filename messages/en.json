@@ -132,7 +132,8 @@
     "hoursMinutes": "{hours} h {minutes} min",
     "minutes": "{minutes} min",
     "total": "One day with funding",
-    "eats": "funding eats the profit in ≈{hours} h"
+    "eats": "funding eats the profit in ≈{hours} h",
+    "chart": "Chart"
   },
   "Theme": {
     "dark": "Dark theme",
@@ -148,5 +149,23 @@
     "amount": "My amount, $",
     "yours": "on ${amount}:",
     "thin": "order book covers only ${available}"
+  },
+  "Spread": {
+    "back": "Back to list",
+    "entry": "Entry spread",
+    "entryHint": "if you open now",
+    "exit": "Exit spread",
+    "exitHint": "the closer to 0, the better to close",
+    "funding": "Funding",
+    "noFunding": "not in the list right now",
+    "in": "in {minutes} min",
+    "perDay": "per day",
+    "myEntry": "My entry spread, %",
+    "result": "If closed now:",
+    "noFees": "before fees and funding",
+    "chartNote": "Green is entry, red is exit. The chart records while the page is open.",
+    "long": "long",
+    "short": "short",
+    "noBook": "Order book unavailable"
   }
 }

@@ -132,7 +132,8 @@
     "hoursMinutes": "{hours} godz. {minutes} min",
     "minutes": "{minutes} min",
     "total": "Doba z fundingiem",
-    "eats": "funding zje zysk za ≈{hours} godz."
+    "eats": "funding zje zysk za ≈{hours} godz.",
+    "chart": "Wykres"
   },
   "Theme": {
     "dark": "Ciemny motyw",
@@ -148,5 +149,23 @@
     "amount": "Moja kwota, $",
     "yours": "na ${amount}:",
     "thin": "arkusz zleceń pokrywa tylko ${available}"
+  },
+  "Spread": {
+    "back": "Do listy",
+    "entry": "Spread wejścia",
+    "entryHint": "jeśli wejść teraz",
+    "exit": "Spread wyjścia",
+    "exitHint": "im bliżej 0, tym lepiej zamykać",
+    "funding": "Funding",
+    "noFunding": "teraz brak na liście",
+    "in": "za {minutes} min",
+    "perDay": "na dobę",
+    "myEntry": "Mój spread wejścia, %",
+    "result": "Po zamknięciu teraz:",
+    "noFees": "bez opłat i fundingu",
+    "chartNote": "Zielona linia to wejście, czerwona to wyjście. Wykres zapisuje się, gdy strona jest otwarta.",
+    "long": "long",
+    "short": "short",
+    "noBook": "Arkusz zleceń niedostępny"
   }
 }
