@@ -129,5 +129,10 @@
     "hidden": "Приховані:",
     "show": "Повернути {coin}",
     "clear": "Повернути всі"
+  },
+  "Calculator": {
+    "amount": "Моя сума, $",
+    "yours": "на ${amount}:",
+    "thin": "стакан тягне лише ${available}"
   }
 }

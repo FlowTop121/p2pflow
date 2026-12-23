@@ -28,6 +28,10 @@ import {
   HideCoinButton,
   useHiddenCoins,
 } from "@/components/market/hidden-coins";
+import {
+  CalculatedProfit,
+  CalculatorInput,
+} from "@/components/market/calculator";
 import { MarketTabs } from "@/components/market/market-tabs";
 import { ChevronDown, ChevronUp, Settings } from "lucide-react";
 
@@ -147,6 +151,7 @@ function ProfitValue({ row }: { row: MarketRow }) {
           {rest.join(" (").replace(/\)$/, "")}
         </span>
       ) : null}
+      <CalculatedProfit pct={row.profitPercent} available={row.volume24hUsd} />
     </span>
   );
 }
@@ -725,6 +730,7 @@ export function MarketTableClient() {
               <b className="text-zinc-950">{best.pair.replace("-", "/")}</b>
             </span>
           ) : null}
+          <CalculatorInput />
           <label className="flex cursor-pointer items-center gap-2 sm:ml-auto">
             <input type="checkbox" checked={onePerToken} onChange={(e) => setOnePerToken(e.target.checked)} />
             {tf("onePerToken")}

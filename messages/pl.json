@@ -129,5 +129,10 @@
     "hidden": "Ukryte:",
     "show": "Przywróć {coin}",
     "clear": "Przywróć wszystkie"
+  },
+  "Calculator": {
+    "amount": "Moja kwota, $",
+    "yours": "na ${amount}:",
+    "thin": "arkusz zleceń pokrywa tylko ${available}"
   }
 }

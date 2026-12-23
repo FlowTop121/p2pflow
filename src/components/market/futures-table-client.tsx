@@ -13,6 +13,10 @@ import {
   HideCoinButton,
   useHiddenCoins,
 } from "@/components/market/hidden-coins";
+import {
+  CalculatedProfit,
+  CalculatorInput,
+} from "@/components/market/calculator";
 import { MarketTabs } from "@/components/market/market-tabs";
 import type { FuturesLeg, FuturesResponse, FuturesRow } from "@/types/futures";
 
@@ -234,6 +238,7 @@ export function FuturesTableClient() {
         <div className="text-xs text-zinc-500">
           {row.profitPct.toFixed(2)}% {t("on")} ${row.entryUsd.toFixed(0)}
         </div>
+        <CalculatedProfit pct={row.profitPct} available={row.entryUsd} />
       </div>
     );
   }
@@ -336,6 +341,7 @@ export function FuturesTableClient() {
               <b className="text-zinc-950">{best.pair.replace("-", "/")}</b>
             </span>
           ) : null}
+          <CalculatorInput />
           <label className="flex cursor-pointer items-center gap-2 sm:ml-auto">
             <input type="checkbox" checked={onePerToken} onChange={(e) => setOnePerToken(e.target.checked)} />
             {t("onePerToken")}

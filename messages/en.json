@@ -129,5 +129,10 @@
     "hidden": "Hidden:",
     "show": "Show {coin}",
     "clear": "Show all"
+  },
+  "Calculator": {
+    "amount": "My amount, $",
+    "yours": "on ${amount}:",
+    "thin": "order book covers only ${available}"
   }
 }

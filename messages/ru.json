@@ -129,5 +129,10 @@
     "hidden": "Скрытые:",
     "show": "Вернуть {coin}",
     "clear": "Вернуть все"
+  },
+  "Calculator": {
+    "amount": "Моя сумма, $",
+    "yours": "на ${amount}:",
+    "thin": "стакан тянет только ${available}"
   }
 }
