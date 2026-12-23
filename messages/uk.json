@@ -86,5 +86,32 @@
     "HTTP_STATUS": "Помилка запиту: {status}",
     "STATUS_CHECK": "Помилка перевірки статусу: {status}",
     "LOGIN_STATUS": "Помилка входу: {status}"
+  },
+  "Tabs": {
+    "spot": "Спот — спот",
+    "futures": "Фьючі — фьючі"
+  },
+  "Futures": {
+    "title": "Арбітраж фʼючерсів",
+    "searchPlaceholder": "Пошук пари, біржі",
+    "sortBy": "Сортувати:",
+    "pair": "Монета",
+    "long": "Лонг (купити)",
+    "short": "Шорт (продати)",
+    "spread": "Спред",
+    "funding": "Фандинг",
+    "profit": "Профіт",
+    "lifetime": "Тривалість",
+    "in": "через {minutes} хв",
+    "perDay": "за добу",
+    "on": "на",
+    "fundingAgainst": "Фандинг проти вас",
+    "wideSpread": "Широкий спред",
+    "sort": {
+      "profitPct": "профіт",
+      "spreadPct": "спред",
+      "fundingNextPct": "фандинг",
+      "lifetimeMs": "тривалість"
+    }
   }
 }

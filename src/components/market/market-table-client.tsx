@@ -22,6 +22,7 @@ import {
   marketColumnMessageKey,
   MANDATORY_MARKET_COLUMNS,
 } from "@/lib/market-table-columns";
+import { MarketTabs } from "@/components/market/market-tabs";
 import { ChevronDown, ChevronUp, Settings } from "lucide-react";
 import Image from "next/image";
 
@@ -584,6 +585,7 @@ export function MarketTableClient() {
   return (
     <main className="min-h-screen p-3 md:p-6">
       <section className="mx-auto w-full min-w-0 max-w-7xl rounded-2xl border border-zinc-100 bg-white p-4 shadow-sm md:p-6">
+        <MarketTabs />
         <div className="mb-5 flex min-w-0 flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
           <h1 className="shrink-0 text-2xl font-bold tracking-tight text-zinc-950">
             {t("title")}

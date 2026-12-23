@@ -86,5 +86,32 @@
     "HTTP_STATUS": "Request error: {status}",
     "STATUS_CHECK": "Status check error: {status}",
     "LOGIN_STATUS": "Sign-in error: {status}"
+  },
+  "Tabs": {
+    "spot": "Spot — spot",
+    "futures": "Futures — futures"
+  },
+  "Futures": {
+    "title": "Futures arbitrage",
+    "searchPlaceholder": "Search pair, exchange",
+    "sortBy": "Sort:",
+    "pair": "Coin",
+    "long": "Long (buy)",
+    "short": "Short (sell)",
+    "spread": "Spread",
+    "funding": "Funding",
+    "profit": "Profit",
+    "lifetime": "Open for",
+    "in": "in {minutes} min",
+    "perDay": "per day",
+    "on": "on",
+    "fundingAgainst": "Funding against you",
+    "wideSpread": "Wide spread",
+    "sort": {
+      "profitPct": "profit",
+      "spreadPct": "spread",
+      "fundingNextPct": "funding",
+      "lifetimeMs": "duration"
+    }
   }
 }

@@ -86,5 +86,32 @@
     "HTTP_STATUS": "Ошибка запроса: {status}",
     "STATUS_CHECK": "Ошибка проверки статуса: {status}",
     "LOGIN_STATUS": "Ошибка входа: {status}"
+  },
+  "Tabs": {
+    "spot": "Спот — спот",
+    "futures": "Фьючи — фьючи"
+  },
+  "Futures": {
+    "title": "Арбитраж фьючерсов",
+    "searchPlaceholder": "Поиск пары, биржи",
+    "sortBy": "Сортировать:",
+    "pair": "Монета",
+    "long": "Лонг (купить)",
+    "short": "Шорт (продать)",
+    "spread": "Спред",
+    "funding": "Фандинг",
+    "profit": "Профит",
+    "lifetime": "Длительность",
+    "in": "через {minutes} мин",
+    "perDay": "за сутки",
+    "on": "на",
+    "fundingAgainst": "Фандинг против вас",
+    "wideSpread": "Широкий спред",
+    "sort": {
+      "profitPct": "профит",
+      "spreadPct": "спред",
+      "fundingNextPct": "фандинг",
+      "lifetimeMs": "длительность"
+    }
   }
 }

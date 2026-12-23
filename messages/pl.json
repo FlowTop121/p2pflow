@@ -86,5 +86,32 @@
     "HTTP_STATUS": "Błąd żądania: {status}",
     "STATUS_CHECK": "Błąd sprawdzania statusu: {status}",
     "LOGIN_STATUS": "Błąd logowania: {status}"
+  },
+  "Tabs": {
+    "spot": "Spot — spot",
+    "futures": "Futures — futures"
+  },
+  "Futures": {
+    "title": "Arbitraż futures",
+    "searchPlaceholder": "Szukaj pary, giełdy",
+    "sortBy": "Sortuj:",
+    "pair": "Moneta",
+    "long": "Long (kup)",
+    "short": "Short (sprzedaj)",
+    "spread": "Spread",
+    "funding": "Funding",
+    "profit": "Zysk",
+    "lifetime": "Czas trwania",
+    "in": "za {minutes} min",
+    "perDay": "na dobę",
+    "on": "na",
+    "fundingAgainst": "Funding przeciwko tobie",
+    "wideSpread": "Szeroki spread",
+    "sort": {
+      "profitPct": "zysk",
+      "spreadPct": "spread",
+      "fundingNextPct": "funding",
+      "lifetimeMs": "czas"
+    }
   }
 }
