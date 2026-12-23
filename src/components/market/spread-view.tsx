@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CoinIcon } from "@/components/market/coin-icon";
 import { MarketTabs } from "@/components/market/market-tabs";
 import { SpreadChart, type SpreadPoint } from "@/components/market/spread-chart";
 import { Link, useRouter } from "@/i18n/navigation";
+import { SPREAD_RANGES, type SpreadRange } from "@/lib/spread-ranges";
 import type { BookLevel, OrderBook, SpreadResponse } from "@/types/spread";
 
 const POLL_MS = 3000;
-const MAX_POINTS = 600;
+const MAX_POINTS = 1200;
 
 type Props = { coin: string; long: string; short: string };
 
@@ -22,9 +23,30 @@ export function SpreadView({ coin, long, short }: Props) {
   const router = useRouter();
   const t = useTranslations("Spread");
   const [data, setData] = useState<SpreadResponse | null>(null);
-  const [points, setPoints] = useState<SpreadPoint[]>([]);
+  const [points, setPoints] = useState<Array<Required<Pick<SpreadPoint, "at" | "entry" | "exit">>>>([]);
   const [failed, setFailed] = useState("");
   const [myEntry, setMyEntry] = useState("");
+  const [range, setRange] = useState<SpreadRange>("1h");
+  const [history, setHistory] = useState<SpreadPoint[]>([]);
+  const locale = useLocale();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const params = new URLSearchParams({ asset: coin, long, short, range });
+        const response = await fetch(`/api/market/spread/history?${params}`, {
+          signal: controller.signal,
+        });
+        const body = (await response.json()) as { points?: Array<{ at: number; spread: number }> };
+        setHistory((body.points ?? []).map((p) => ({ at: p.at, past: p.spread })));
+      } catch {
+        if (!controller.signal.aborted) setHistory([]);
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, [coin, long, short, range]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -64,6 +86,9 @@ export function SpreadView({ coin, long, short }: Props) {
     };
   }, [coin, long, short, router]);
 
+  const { minutes: candle, count } = SPREAD_RANGES[range];
+  const since = (data?.at ?? 0) - candle * count * 60000;
+  const chart = [...history, ...points.filter((p) => p.at >= since)].sort((a, b) => a.at - b.at);
   const live = data?.long && data?.short ? points.at(-1) : undefined;
   const mine = Number(myEntry.replace(",", "."));
   const result = myEntry.trim() && live && Number.isFinite(mine) ? mine - live.exit : undefined;
@@ -170,7 +195,25 @@ export function SpreadView({ coin, long, short }: Props) {
         </div>
 
         <div className="mb-4 rounded-xl border border-zinc-100 p-3">
-          <SpreadChart points={points} />
+          <div className="mb-2 flex gap-1">
+            {(Object.keys(SPREAD_RANGES) as SpreadRange[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={range === key}
+                onClick={() => {
+                  setHistory([]);
+                  setRange(key);
+                }}
+                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium ${
+                  range === key ? "bg-zinc-100 text-zinc-950" : "text-zinc-500"
+                }`}
+              >
+                {t(`range.${key}`)}
+              </button>
+            ))}
+          </div>
+          <SpreadChart points={chart} locale={locale} />
           <div className="mt-2 text-xs text-zinc-500">{t("chartNote")}</div>
         </div>
 

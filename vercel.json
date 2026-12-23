@@ -2,7 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "src/app/api/market/spread/route.ts": {
-      "regions": ["fra1"]
+      "regions": [
+        "fra1"
+      ]
+    },
+    "src/app/api/market/spread/history/route.ts": {
+      "regions": [
+        "fra1"
+      ]
     }
   }
 }

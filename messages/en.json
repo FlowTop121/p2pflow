@@ -163,9 +163,14 @@
     "myEntry": "My entry spread, %",
     "result": "If closed now:",
     "noFees": "before fees and funding",
-    "chartNote": "Green is entry, red is exit. The chart records while the page is open.",
+    "chartNote": "Blue is history from candle closes. Green is entry and red is exit, live from the order books.",
     "long": "long",
     "short": "short",
-    "noBook": "Order book unavailable"
+    "noBook": "Order book unavailable",
+    "range": {
+      "1h": "1h",
+      "6h": "6h",
+      "24h": "24h"
+    }
   }
 }
