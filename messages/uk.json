@@ -112,6 +112,12 @@
       "spreadPct": "спред",
       "fundingNextPct": "фандинг",
       "lifetimeMs": "тривалість"
-    }
+    },
+    "route": "Купити → продати",
+    "count": "Звʼязок",
+    "bestSpread": "Найкращий спред",
+    "onePerToken": "Один спред на монету",
+    "hoursMinutes": "{hours} год {minutes} хв",
+    "minutes": "{minutes} хв"
   }
 }

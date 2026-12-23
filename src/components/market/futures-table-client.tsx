@@ -48,6 +48,7 @@ export function FuturesTableClient() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [refreshSeconds, setRefreshSeconds] = useState(0);
   const [now, setNow] = useState(0);
+  const [onePerToken, setOnePerToken] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -88,14 +89,27 @@ export function FuturesTableClient() {
 
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return rows
+    const sorted = rows
       .filter((row) =>
         `${row.pair} ${row.long.exchange} ${row.short.exchange}`
           .toLowerCase()
           .includes(query),
       )
       .sort((a, b) => (b[sortBy] ?? -Infinity) - (a[sortBy] ?? -Infinity));
-  }, [rows, search, sortBy]);
+    if (!onePerToken) return sorted;
+    const seen = new Set<string>();
+    return sorted.filter((row) => {
+      if (seen.has(row.pair)) return false;
+      seen.add(row.pair);
+      return true;
+    });
+  }, [rows, search, sortBy, onePerToken]);
+
+  const best = visible.reduce<FuturesRow | null>(
+    (top, row) => (top && top.spreadPct >= row.spreadPct ? top : row),
+    null,
+  );
+  const maxSpread = best?.spreadPct || 1;
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -104,17 +118,28 @@ export function FuturesTableClient() {
   }
 
   function lifetime(ms: number): string {
-    const total = Math.floor(ms / 1000);
-    return tm("lifetime", {
-      minutes: Math.floor(total / 60),
-      seconds: total % 60,
-    });
+    const total = Math.floor(ms / 60000);
+    const hours = Math.floor(total / 60);
+    const minutes = total % 60;
+    return hours > 0
+      ? t("hoursMinutes", { hours, minutes })
+      : t("minutes", { minutes });
   }
 
-  function leg(side: FuturesLeg) {
+  function leg(side: FuturesLeg, kind: "long" | "short") {
     const name = side.exchange.toUpperCase();
     return (
-      <div>
+      <div className="flex items-center gap-2 py-0.5">
+        <span
+          title={t(kind)}
+          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded text-xs ${
+            kind === "long"
+              ? "bg-(--color-green-bg) text-(--color-green)"
+              : "bg-(--color-red-bg) text-(--color-red)"
+          }`}
+        >
+          {kind === "long" ? "↙" : "↗"}
+        </span>
         {side.url ? (
           <a href={side.url} target="_blank" rel="noopener noreferrer" className="font-medium underline-offset-2 hover:underline">
             {name}
@@ -122,13 +147,30 @@ export function FuturesTableClient() {
         ) : (
           <span className="font-medium">{name}</span>
         )}
-        <div className="text-xs text-zinc-500">{formatPrice(side.price)}</div>
-        {side.fundingRatePct != null ? (
-          <div className="text-[11px] text-zinc-400">
-            {signed(side.fundingRatePct, 4)}
-            {side.fundingIntervalHours ? ` / ${side.fundingIntervalHours}h` : ""}
-          </div>
-        ) : null}
+        <span className="ml-auto pl-4 text-zinc-500">${formatPrice(side.price)}</span>
+      </div>
+    );
+  }
+
+  function route(row: FuturesRow) {
+    return (
+      <div className="min-w-[11rem] text-left text-sm">
+        {leg(row.long, "long")}
+        {leg(row.short, "short")}
+      </div>
+    );
+  }
+
+  function spread(row: FuturesRow) {
+    const width = Math.max(4, Math.min(100, (row.spreadPct / maxSpread) * 100));
+    return (
+      <div className="mx-auto w-20">
+        <div className={`text-base font-semibold ${tone(row.spreadPct)}`}>
+          {signed(row.spreadPct, 2)}
+        </div>
+        <div className="mt-1 h-1 rounded-full bg-zinc-100">
+          <div className="h-1 rounded-full bg-(--color-green)" style={{ width: `${width}%` }} />
+        </div>
       </div>
     );
   }
@@ -138,19 +180,18 @@ export function FuturesTableClient() {
     const minutes = row.fundingNextTsMs
       ? Math.max(0, Math.round((row.fundingNextTsMs - now) / 60000))
       : null;
+    const intervals = [row.long, row.short]
+      .map((side) => (side.fundingIntervalHours ? `${side.fundingIntervalHours}h` : "—"))
+      .join(" / ");
     return (
       <div>
-        <div className={`font-medium ${tone(row.fundingNextPct)}`}>
+        <div className={`font-semibold ${tone(row.fundingNextPct)}`}>
           {signed(row.fundingNextPct, 4)}
         </div>
         {minutes != null ? (
           <div className="text-xs text-zinc-500">{t("in", { minutes })}</div>
         ) : null}
-        {row.fundingDailyPct != null ? (
-          <div className="text-[11px] text-zinc-400">
-            {t("perDay")} {signed(row.fundingDailyPct, 2)}
-          </div>
-        ) : null}
+        <div className="text-xs text-zinc-400">{intervals}</div>
       </div>
     );
   }
@@ -158,29 +199,37 @@ export function FuturesTableClient() {
   function profit(row: FuturesRow) {
     return (
       <div>
-        <div className={`font-medium ${tone(row.profitUsd)}`}>
-          ${row.profitUsd.toFixed(2)} ({row.profitPct.toFixed(2)}%)
+        <div className={`text-base font-semibold ${tone(row.profitUsd)}`}>
+          ${row.profitUsd.toFixed(2)}
         </div>
         <div className="text-xs text-zinc-500">
-          {t("on")} ${row.entryUsd.toFixed(0)}
+          {row.profitPct.toFixed(2)}% {t("on")} ${row.entryUsd.toFixed(0)}
         </div>
       </div>
     );
   }
 
   function pair(row: FuturesRow) {
+    const badges = [
+      row.risks.includes("wide_spread") ? t("wideSpread") : null,
+      row.risks.includes("funding_against") ? t("fundingAgainst") : null,
+      row.risks.includes("pre_market") ? "Pre-market" : null,
+    ].filter(Boolean);
     return (
-      <div className="font-semibold whitespace-nowrap text-zinc-950">
-        {row.pair}
-        {row.risks.includes("funding_against") ? (
-          <div className="text-[11px] font-medium text-amber-600">{t("fundingAgainst")}</div>
-        ) : null}
-        {row.risks.includes("wide_spread") ? (
-          <div className="text-[11px] font-medium text-amber-600">{t("wideSpread")}</div>
-        ) : null}
-        {row.risks.includes("pre_market") ? (
-          <div className="text-[11px] font-medium text-amber-600">Pre-market</div>
-        ) : null}
+      <div className="flex items-center gap-2.5 text-left">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-semibold text-zinc-600">
+          {row.pair.charAt(0)}
+        </span>
+        <div>
+          <div className="font-semibold whitespace-nowrap text-zinc-950">
+            {row.pair.replace("-", "/")}
+          </div>
+          {badges.map((badge) => (
+            <span key={badge} className="mt-1 mr-1 inline-block rounded border border-amber-300 px-1.5 text-[10px] font-medium text-amber-700">
+              {badge}
+            </span>
+          ))}
+        </div>
       </div>
     );
   }
@@ -245,6 +294,23 @@ export function FuturesTableClient() {
           </div>
         ) : null}
 
+        <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-xl bg-zinc-50 px-4 py-3 text-sm text-zinc-500">
+          <span>
+            {t("count")} <b className="text-zinc-950">{visible.length}</b>
+          </span>
+          {best ? (
+            <span>
+              {t("bestSpread")}{" "}
+              <b className={tone(best.spreadPct)}>{signed(best.spreadPct, 2)}</b>{" "}
+              <b className="text-zinc-950">{best.pair.replace("-", "/")}</b>
+            </span>
+          ) : null}
+          <label className="flex cursor-pointer items-center gap-2 sm:ml-auto">
+            <input type="checkbox" checked={onePerToken} onChange={(e) => setOnePerToken(e.target.checked)} />
+            {t("onePerToken")}
+          </label>
+        </div>
+
         {loading ? (
           <div className="py-8 text-sm text-zinc-500">{tm("loading")}</div>
         ) : visible.length === 0 ? (
@@ -258,15 +324,11 @@ export function FuturesTableClient() {
                     {pair(row)}
                     <div className="text-right">{profit(row)}</div>
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div><div className="text-xs text-zinc-400">{t("long")}</div>{leg(row.long)}</div>
-                    <div><div className="text-xs text-zinc-400">{t("short")}</div>{leg(row.short)}</div>
+                  {route(row)}
+                  <div className="mt-3 grid grid-cols-3 gap-3 border-t border-zinc-100 pt-3">
+                    <div><div className="text-xs text-zinc-400">{t("spread")}</div>{spread(row)}</div>
                     <div><div className="text-xs text-zinc-400">{t("funding")}</div>{funding(row)}</div>
-                    <div>
-                      <div className="text-xs text-zinc-400">{t("spread")}</div>
-                      <div className={tone(row.spreadPct)}>{signed(row.spreadPct, 2)}</div>
-                      <div className="text-xs text-zinc-500">{lifetime(row.lifetimeMs)}</div>
-                    </div>
+                    <div><div className="text-xs text-zinc-400">{t("lifetime")}</div>{lifetime(row.lifetimeMs)}</div>
                   </div>
                 </article>
               ))}
@@ -276,7 +338,7 @@ export function FuturesTableClient() {
               <table className="w-max min-w-full border-collapse">
                 <thead>
                   <tr>
-                    {(["pair", "long", "short", "spread", "funding", "profit", "lifetime"] as const).map((key) => (
+                    {(["pair", "route", "spread", "funding", "profit", "lifetime"] as const).map((key) => (
                       <th key={key} className={th}>{t(key)}</th>
                     ))}
                   </tr>
@@ -285,9 +347,8 @@ export function FuturesTableClient() {
                   {visible.map((row) => (
                     <tr key={row.id} className="hover:bg-zinc-50/80">
                       <td className={td}>{pair(row)}</td>
-                      <td className={td}>{leg(row.long)}</td>
-                      <td className={td}>{leg(row.short)}</td>
-                      <td className={`${td} ${tone(row.spreadPct)}`}>{signed(row.spreadPct, 2)}</td>
+                      <td className={td}>{route(row)}</td>
+                      <td className={td}>{spread(row)}</td>
                       <td className={td}>{funding(row)}</td>
                       <td className={td}>{profit(row)}</td>
                       <td className={td}>{lifetime(row.lifetimeMs)}</td>

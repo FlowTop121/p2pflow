@@ -112,6 +112,12 @@
       "spreadPct": "spread",
       "fundingNextPct": "funding",
       "lifetimeMs": "duration"
-    }
+    },
+    "route": "Buy → sell",
+    "count": "Routes",
+    "bestSpread": "Best spread",
+    "onePerToken": "One spread per coin",
+    "hoursMinutes": "{hours} h {minutes} min",
+    "minutes": "{minutes} min"
   }
 }
