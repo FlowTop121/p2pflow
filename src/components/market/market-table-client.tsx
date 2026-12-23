@@ -32,6 +32,11 @@ import {
   CalculatedProfit,
   CalculatorInput,
 } from "@/components/market/calculator";
+import {
+  FavoriteButton,
+  favoritesFirst,
+  useFavoriteCoins,
+} from "@/components/market/favorite-coins";
 import { MarketTabs } from "@/components/market/market-tabs";
 import { ChevronDown, ChevronUp, Settings } from "lucide-react";
 
@@ -180,6 +185,7 @@ function PairWithLogo({ row }: { row: MarketRow }) {
     <div className="inline-flex max-w-full items-center gap-2.5 whitespace-nowrap">
       <CoinIcon key={row.pair} pair={row.pair} />
       <span className="min-w-0 font-semibold">{row.pair.replace("-", "/")}</span>
+      <FavoriteButton pair={row.pair} />
       <HideCoinButton pair={row.pair} />
     </div>
   );
@@ -244,6 +250,7 @@ export function MarketTableClient() {
 
   const [allRows, setRows] = useState<MarketRow[]>([]);
   const { hidden } = useHiddenCoins();
+  const { favorites } = useFavoriteCoins();
   const [onePerToken, setOnePerToken] = useState(false);
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortBy>("profitPercent");
@@ -265,14 +272,15 @@ export function MarketTableClient() {
 
   const rows = useMemo(() => {
     const shown = allRows.filter((row) => !hidden.has(row.pair.split("-")[0]));
-    if (!onePerToken) return shown;
+    if (!onePerToken) return favoritesFirst(shown, favorites);
     const seen = new Set<string>();
-    return shown.filter((row) => {
+    const unique = shown.filter((row) => {
       if (seen.has(row.pair)) return false;
       seen.add(row.pair);
       return true;
     });
-  }, [allRows, onePerToken, hidden]);
+    return favoritesFirst(unique, favorites);
+  }, [allRows, onePerToken, hidden, favorites]);
 
   const best = rows.reduce<MarketRow | null>(
     (top, row) => (top && top.spreadPercent >= row.spreadPercent ? top : row),

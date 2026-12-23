@@ -1,17 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { ArcwaysFrame } from "@/components/market/arcways-frame";
 import { CoinIcon } from "@/components/market/coin-icon";
 import { MarketTabs } from "@/components/market/market-tabs";
-import { SpreadChart, type SpreadPoint } from "@/components/market/spread-chart";
 import { Link, useRouter } from "@/i18n/navigation";
-import { SPREAD_RANGES, type SpreadRange } from "@/lib/spread-ranges";
-import type { BookLevel, OrderBook, SpreadResponse } from "@/types/spread";
+import type { SpreadResponse } from "@/types/spread";
 
 const POLL_MS = 3000;
-const MAX_POINTS = 1200;
 
 type Props = { coin: string; long: string; short: string };
 
@@ -24,31 +21,8 @@ export function SpreadView({ coin, long, short }: Props) {
   const router = useRouter();
   const t = useTranslations("Spread");
   const [data, setData] = useState<SpreadResponse | null>(null);
-  const [points, setPoints] = useState<Array<Required<Pick<SpreadPoint, "at" | "entry" | "exit">>>>([]);
   const [failed, setFailed] = useState("");
   const [myEntry, setMyEntry] = useState("");
-  const [range, setRange] = useState<SpreadRange>("1h");
-  const [history, setHistory] = useState<SpreadPoint[]>([]);
-  const locale = useLocale();
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const params = new URLSearchParams({ asset: coin, long, short, range });
-        const response = await fetch(`/api/market/spread/history?${params}`, {
-          signal: controller.signal,
-        });
-        const body = (await response.json()) as { points?: Array<{ at: number; spread: number }> };
-        setHistory((body.points ?? []).map((p) => ({ at: p.at, past: p.spread })));
-      } catch {
-        if (!controller.signal.aborted) setHistory([]);
-      }
-    }
-    load();
-    return () => controller.abort();
-  }, [coin, long, short, range]);
-
   useEffect(() => {
     const controller = new AbortController();
     let timer: number | undefined;
@@ -64,14 +38,6 @@ export function SpreadView({ coin, long, short }: Props) {
           const next = (await response.json()) as SpreadResponse;
           setData(next);
           setFailed("");
-          if (next.long && next.short) {
-            const point = {
-              at: next.at,
-              entry: (next.short.bids[0][0] / next.long.asks[0][0] - 1) * 100,
-              exit: (next.short.asks[0][0] / next.long.bids[0][0] - 1) * 100,
-            };
-            setPoints((previous) => [...previous, point].slice(-MAX_POINTS));
-          }
         }
       } catch (caught) {
         if (controller.signal.aborted) return;
@@ -87,44 +53,18 @@ export function SpreadView({ coin, long, short }: Props) {
     };
   }, [coin, long, short, router]);
 
-  const { minutes: candle, count } = SPREAD_RANGES[range];
-  const since = (data?.at ?? 0) - candle * count * 60000;
-  const chart = [...history, ...points.filter((p) => p.at >= since)].sort((a, b) => a.at - b.at);
-  const live = data?.long && data?.short ? points.at(-1) : undefined;
+  const live =
+    data?.long && data?.short
+      ? {
+          entry: (data.short.bids[0][0] / data.long.asks[0][0] - 1) * 100,
+          exit: (data.short.asks[0][0] / data.long.bids[0][0] - 1) * 100,
+        }
+      : undefined;
   const mine = Number(myEntry.replace(",", "."));
   const result = myEntry.trim() && live && Number.isFinite(mine) ? mine - live.exit : undefined;
   const funding = data?.funding;
   const minutes =
     funding?.nextTsMs && data ? Math.max(0, Math.round((funding.nextTsMs - data.at) / 60000)) : null;
-
-  function side(title: string, exchange: string, book: OrderBook | null | undefined) {
-    const max = book ? Math.max(...[...book.bids, ...book.asks].map(([p, q]) => p * q)) : 1;
-    const rows = (levels: BookLevel[], color: string, bar: string) =>
-      levels.map(([price, size]) => (
-        <div key={price} className="relative flex justify-between px-2 py-0.5">
-          <span className={`absolute inset-y-0 right-0 ${bar}`} style={{ width: `${((price * size) / max) * 100}%` }} />
-          <span className={`relative ${color}`}>${price}</span>
-          <span className="relative">${Math.round(price * size).toLocaleString("en-US")}</span>
-        </div>
-      ));
-
-    return (
-      <div className="min-w-0 rounded-xl border border-zinc-100 p-2 text-xs tabular-nums text-zinc-700">
-        <div className="mb-2 px-2 font-semibold text-zinc-950">
-          {exchange.toUpperCase()} <span className="font-normal text-zinc-500">{title}</span>
-        </div>
-        {book ? (
-          <>
-            {rows(book.asks.slice(0, 7).reverse(), "text-(--color-red)", "bg-(--color-red-bg)")}
-            <div className="my-1 border-t border-zinc-200" />
-            {rows(book.bids.slice(0, 7), "text-(--color-green)", "bg-(--color-green-bg)")}
-          </>
-        ) : (
-          <div className="px-2 py-4 text-zinc-500">{t("noBook")}</div>
-        )}
-      </div>
-    );
-  }
 
   function stat(label: string, value: string, tone: string, hint: string) {
     return (
@@ -197,33 +137,6 @@ export function SpreadView({ coin, long, short }: Props) {
           ) : null}
         </div>
 
-        <div className="mb-4 rounded-xl border border-zinc-100 p-3">
-          <div className="mb-2 flex gap-1">
-            {(Object.keys(SPREAD_RANGES) as SpreadRange[]).map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={range === key}
-                onClick={() => {
-                  setHistory([]);
-                  setRange(key);
-                }}
-                className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium ${
-                  range === key ? "bg-zinc-100 text-zinc-950" : "text-zinc-500"
-                }`}
-              >
-                {t(`range.${key}`)}
-              </button>
-            ))}
-          </div>
-          <SpreadChart points={chart} locale={locale} />
-          <div className="mt-2 text-xs text-zinc-500">{t("chartNote")}</div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 md:gap-3">
-          {side(t("long"), long, data?.long)}
-          {side(t("short"), short, data?.short)}
-        </div>
       </section>
     </main>
   );

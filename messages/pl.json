@@ -162,15 +162,10 @@
     "perDay": "na dobę",
     "myEntry": "Mój spread wejścia, %",
     "result": "Po zamknięciu teraz:",
-    "noFees": "bez opłat i fundingu",
-    "chartNote": "Niebieska linia to historia z cen świec. Zielona to wejście, czerwona to wyjście na żywo z arkuszy.",
-    "long": "long",
-    "short": "short",
-    "noBook": "Arkusz zleceń niedostępny",
-    "range": {
-      "1h": "1 godz.",
-      "6h": "6 godz.",
-      "24h": "24 godz."
-    }
+    "noFees": "bez opłat i fundingu"
+  },
+  "Favorites": {
+    "add": "Dodaj {coin} do ulubionych",
+    "remove": "Usuń {coin} z ulubionych"
   }
 }

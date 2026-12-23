@@ -18,6 +18,11 @@ import {
   CalculatorInput,
   useCalculatorAmount,
 } from "@/components/market/calculator";
+import {
+  FavoriteButton,
+  favoritesFirst,
+  useFavoriteCoins,
+} from "@/components/market/favorite-coins";
 import { MarketTabs } from "@/components/market/market-tabs";
 import type { FuturesLeg, FuturesResponse, FuturesRow } from "@/types/futures";
 
@@ -70,6 +75,7 @@ export function FuturesTableClient() {
   const [refreshSeconds, setRefreshSeconds] = useState(0);
   const [now, setNow] = useState(0);
   const { hidden } = useHiddenCoins();
+  const { favorites } = useFavoriteCoins();
   const amount = useCalculatorAmount();
   const [onePerToken, setOnePerToken] = useState(false);
 
@@ -126,14 +132,15 @@ export function FuturesTableClient() {
             : (a[sortBy] ?? -Infinity) - (b[sortBy] ?? -Infinity);
         return ascending ? diff : -diff;
       });
-    if (!onePerToken) return sorted;
+    if (!onePerToken) return favoritesFirst(sorted, favorites);
     const seen = new Set<string>();
-    return sorted.filter((row) => {
+    const unique = sorted.filter((row) => {
       if (seen.has(row.pair)) return false;
       seen.add(row.pair);
       return true;
     });
-  }, [rows, search, sortBy, ascending, onePerToken, hidden]);
+    return favoritesFirst(unique, favorites);
+  }, [rows, search, sortBy, ascending, onePerToken, hidden, favorites]);
 
   const best = visible.reduce<FuturesRow | null>(
     (top, row) => (top && top.spreadPct >= row.spreadPct ? top : row),
@@ -301,6 +308,7 @@ export function FuturesTableClient() {
           ))}
         </div>
         {chartLink(row)}
+        <FavoriteButton pair={row.pair} />
         <HideCoinButton pair={row.pair} />
       </div>
     );

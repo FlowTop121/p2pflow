@@ -162,15 +162,10 @@
     "perDay": "per day",
     "myEntry": "My entry spread, %",
     "result": "If closed now:",
-    "noFees": "before fees and funding",
-    "chartNote": "Blue is history from candle closes. Green is entry and red is exit, live from the order books.",
-    "long": "long",
-    "short": "short",
-    "noBook": "Order book unavailable",
-    "range": {
-      "1h": "1h",
-      "6h": "6h",
-      "24h": "24h"
-    }
+    "noFees": "before fees and funding"
+  },
+  "Favorites": {
+    "add": "Add {coin} to favorites",
+    "remove": "Remove {coin} from favorites"
   }
 }
